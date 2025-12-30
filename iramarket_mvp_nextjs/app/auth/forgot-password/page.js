@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabaseClient';
+import { getFrenchErrorMessage } from '@/lib/auth-errors';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -22,7 +23,7 @@ export default function ForgotPasswordPage() {
 
     setLoading(false);
     if (error) {
-      setError(error.message);
+      setError(getFrenchErrorMessage(error));
     } else {
       setMessage('Si un compte existe pour cette adresse, un email avec les instructions pour réinitialiser votre mot de passe a été envoyé.');
     }

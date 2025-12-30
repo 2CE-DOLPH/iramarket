@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabaseClient';
+import { getFrenchErrorMessage } from '@/lib/auth-errors';
 
 export default function UpdatePasswordPage() {
   const [password, setPassword] = useState('');
@@ -24,7 +25,7 @@ export default function UpdatePasswordPage() {
 
     setLoading(false);
     if (error) {
-      setError(error.message);
+      setError(getFrenchErrorMessage(error));
     } else {
       setMessage('Votre mot de passe a été mis à jour avec succès ! Vous allez être redirigé vers la page de connexion.');
       setTimeout(() => {

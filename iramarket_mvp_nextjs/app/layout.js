@@ -1,6 +1,7 @@
 import { Roboto } from 'next/font/google';
 import './globals.css';
-import Header from './components/Header'; // Corrected import path
+import Header from './components/Header';
+import { AuthProvider } from '@/app/context/AuthContext';
 
 const roboto = Roboto({
   weight: ['300', '400', '500', '700'],
@@ -18,10 +19,12 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body className={`${roboto.variable} font-sans antialiased bg-white`}>
-        <Header />
-        <main className="container mx-auto px-6 py-8">
-          {children}
-        </main>
+        <AuthProvider>
+          <Header />
+          <main className="container mx-auto px-6 py-8">
+            {children}
+          </main>
+        </AuthProvider>
       </body>
     </html>
   );

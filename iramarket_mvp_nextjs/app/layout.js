@@ -11,13 +11,14 @@ const roboto = Roboto({
 });
 
 export const metadata = {
-  title: 'Iramarket',
-  description: 'Marketplace for all your needs',
+  title: "Iramarket",
+  description: "Rejoignez Iramarket et commencez à vendre",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+
+    <html lang="fr">
       <body className={`${roboto.variable} font-sans antialiased bg-white`}>
         <AuthProvider>
           <Header />

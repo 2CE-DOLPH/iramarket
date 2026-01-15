@@ -54,6 +54,7 @@ p, .text-main {
   font-size: clamp(14px, 1.8vw, 16px);
   font-weight: 300; /* Light */
   line-height: 1.5;
+}
 @theme {
   --color-iramarket-green: #38a169;
   --color-iramarket-green-light: #48bb78;

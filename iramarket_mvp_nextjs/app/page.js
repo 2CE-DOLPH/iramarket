@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabaseClient';
-import Header from '@/components/Header';
 import Link from 'next/link';
 
 export default function HomePage() {
@@ -145,7 +144,6 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Header />
       
       {/* Hero Section */}
       <section className="bg-gradient-to-r from-emerald-500 to-teal-600 text-white">

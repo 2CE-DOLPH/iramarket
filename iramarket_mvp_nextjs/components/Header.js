@@ -27,13 +27,13 @@ export default function Header() {
             <Link href="/" className="text-gray-700 hover:text-emerald-500 transition-colors text-main font-normal">
               Accueil
             </Link>
-            <Link href="/produits" className="text-gray-700 hover:text-emerald-500 transition-colors text-main font-normal">
+            <Link href="/products" className="text-gray-700 hover:text-emerald-500 transition-colors text-main font-normal">
               Produits
             </Link>
             <Link href="/categories" className="text-gray-700 hover:text-emerald-500 transition-colors text-main font-normal">
               Catégories
             </Link>
-            <Link href="/vendre" className="text-gray-700 hover:text-emerald-500 transition-colors text-main font-normal">
+            <Link href="/sell/new" className="text-gray-700 hover:text-emerald-500 transition-colors text-main font-normal">
               Vendre
             </Link>
           </div>
@@ -82,7 +82,7 @@ export default function Header() {
                 Accueil
               </Link>
               <Link 
-                href="/produits" 
+                href="/products" 
                 className="text-gray-700 hover:text-emerald-500 transition-colors text-main font-normal"
                 onClick={() => setIsMenuOpen(false)}
               >
@@ -96,7 +96,7 @@ export default function Header() {
                 Catégories
               </Link>
               <Link 
-                href="/vendre" 
+                href="/sell/new" 
                 className="text-gray-700 hover:text-emerald-500 transition-colors text-main font-normal"
                 onClick={() => setIsMenuOpen(false)}
               >

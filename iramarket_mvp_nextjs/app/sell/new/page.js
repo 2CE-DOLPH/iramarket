@@ -118,34 +118,50 @@ export default function SellNewPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError(null);
-    
-    if (!validateForm()) {
-      return;
-    }
+    if (!validateForm()) return;
 
     setLoading(true);
+    setError(null);
 
     try {
-      // Simulation de la création du produit (à remplacer avec votre BDD)
+      // 1. Upload images to Supabase Storage
+      const imageUrls = [];
+      for (const image of uploadedImages) {
+        const file = image.file;
+        const fileName = `${user.id}/${Date.now()}_${file.name}`;
+        
+        const { error: uploadError } = await supabase.storage
+          .from('product-images')
+          .upload(fileName, file);
+
+        if (uploadError) {
+          throw new Error(`Erreur lors du téléversement de l'image : ${uploadError.message}`);
+        }
+
+        const { data: { publicUrl } } = supabase.storage
+          .from('product-images')
+          .getPublicUrl(fileName);
+        
+        imageUrls.push(publicUrl);
+      }
+
+      // 2. Insert product data into the database
       const productData = {
         ...formData,
         price: parseFloat(formData.price),
         seller_id: user.id,
-        seller_name: user.user_metadata?.first_name || user.email?.split('@')[0],
-        images: uploadedImages.map(img => img.preview),
-        created_at: new Date().toISOString(),
-        status: 'active'
+        image_urls: imageUrls,
       };
 
-      // Simuler un délai d'API
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      const { error: insertError } = await supabase
+        .from('products')
+        .insert(productData);
 
-      console.log('Produit créé:', productData);
-      
+      if (insertError) {
+        throw new Error(`Erreur lors de la création du produit : ${insertError.message}`);
+      }
+
       setSuccess(true);
-      
-      // Redirection après 2 secondes vers le dashboard vendeur
       setTimeout(() => {
         router.push('/dashboard');
       }, 2000);

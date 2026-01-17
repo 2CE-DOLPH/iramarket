@@ -30,104 +30,17 @@ export default function HomePage() {
 
   const fetchRecentProducts = async () => {
     try {
-      // Simulation de produits récents
-      const mockRecentProducts = [
-        {
-          id: 1,
-          title: 'iPhone 13 Pro',
-          description: 'iPhone en excellent état, 128GB, couleur Graphite',
-          price: 750,
-          category: 'Électronique',
-          images: ['/placeholder-phone.jpg'],
-          seller: {
-            name: 'Jean Dupont',
-            avatar: '/placeholder-avatar.jpg'
-          },
-          created_at: '2024-01-15',
-          views: 245,
-          likes: 18
-        },
-        {
-          id: 2,
-          title: 'Sac à main Louis Vuitton',
-          description: 'Sac authentique, peu utilisé, avec certificat',
-          price: 1200,
-          category: 'Mode',
-          images: ['/placeholder-bag.jpg'],
-          seller: {
-            name: 'Marie Martin',
-            avatar: '/placeholder-avatar.jpg'
-          },
-          created_at: '2024-01-14',
-          views: 189,
-          likes: 23
-        },
-        {
-          id: 3,
-          title: 'PlayStation 5',
-          description: 'PS5 avec 2 manettes, jeux inclus',
-          price: 550,
-          category: 'Gaming',
-          images: ['/placeholder-ps5.jpg'],
-          seller: {
-            name: 'Thomas Bernard',
-            avatar: '/placeholder-avatar.jpg'
-          },
-          created_at: '2024-01-13',
-          views: 423,
-          likes: 34
-        },
-        {
-          id: 4,
-          title: 'MacBook Air M2',
-          description: 'MacBook Air 2022, 256GB SSD, 8GB RAM',
-          price: 950,
-          category: 'Électronique',
-          images: ['/placeholder-laptop.jpg'],
-          seller: {
-            name: 'Sophie Petit',
-            avatar: '/placeholder-avatar.jpg'
-          },
-          created_at: '2024-01-12',
-          views: 156,
-          likes: 12
-        },
-        {
-          id: 5,
-          title: 'Montre Rolex Submariner',
-          description: 'Montre de luxe, avec boîte et papiers',
-          price: 8500,
-          category: 'Luxe',
-          images: ['/placeholder-watch.jpg'],
-          seller: {
-            name: 'Pierre Dubois',
-            avatar: '/placeholder-avatar.jpg'
-          },
-          created_at: '2024-01-11',
-          views: 312,
-          likes: 45
-        },
-        {
-          id: 6,
-          title: 'Vélo électrique Trek',
-          description: 'Vélo électrique, 50km autonomie, excellent état',
-          price: 1200,
-          category: 'Sport',
-          images: ['/placeholder-bike.jpg'],
-          seller: {
-            name: 'Lucas Moreau',
-            avatar: '/placeholder-avatar.jpg'
-          },
-          created_at: '2024-01-10',
-          views: 98,
-          likes: 8
-        }
-      ];
+      const { data, error } = await supabase
+        .from('products')
+        .select('*, profiles(full_name, avatar_url)')
+        .order('created_at', { ascending: false })
+        .limit(6);
 
-      // Simuler un délai de chargement
-      await new Promise(resolve => setTimeout(resolve, 500));
+      if (error) {
+        throw error;
+      }
       
-      setRecentProducts(mockRecentProducts.slice(0, 6)); // Limiter à 6 produits
+      setRecentProducts(data || []);
     } catch (error) {
       console.error('Erreur lors de la récupération des produits:', error);
     } finally {
@@ -283,11 +196,17 @@ export default function HomePage() {
                   {/* Image du produit */}
                   <div className="relative">
                     <div className="h-48 bg-gray-200 rounded-t-lg flex items-center justify-center">
-                      <span className="text-gray-400">Image</span>
+                      {product.image_urls && product.image_urls.length > 0 ? (
+                        <img src={product.image_urls[0]} alt={product.title} className="h-full w-full object-cover rounded-t-lg" />
+                      ) : (
+                        <span className="text-gray-400">Pas d'image</span>
+                      )}
                     </div>
-                    <span className="absolute top-2 left-2 bg-emerald-500 text-white px-2 py-1 rounded text-xs">
-                      {product.category}
-                    </span>
+                    {product.category && (
+                      <span className="absolute top-2 left-2 bg-emerald-500 text-white px-2 py-1 rounded text-xs">
+                        {product.category}
+                      </span>
+                    )}
                   </div>
                   
                   {/* Informations du produit */}
@@ -304,15 +223,15 @@ export default function HomePage() {
                       {product.price.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}
                     </div>
                     
-                    {/* Vendeur et stats */}
+                    {/* Vendeur */}
                     <div className="flex items-center justify-between mb-4">
                       <div className="flex items-center">
-                        <div className="w-6 h-6 bg-gray-300 rounded-full mr-2"></div>
-                        <span className="text-sm text-gray-600">{product.seller.name}</span>
-                      </div>
-                      <div className="flex items-center space-x-3 text-xs text-gray-500">
-                        <span>{product.views} vues</span>
-                        <span>{product.likes} favoris</span>
+                        <div className="w-6 h-6 bg-gray-300 rounded-full mr-2">
+                          {/* Placeholder for avatar */}
+                        </div>
+                        <span className="text-sm text-gray-600">
+                          {product.profiles?.full_name || 'Vendeur inconnu'}
+                        </span>
                       </div>
                     </div>
                     

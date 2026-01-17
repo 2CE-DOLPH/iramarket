@@ -37,56 +37,25 @@ export default function DashboardPage() {
   };
 
   const fetchUserData = async (currentUser) => {
+    setLoading(true);
     try {
-      // Simulation des données produits du vendeur
-      const mockProducts = [
-        {
-          id: 1,
-          title: 'iPhone 13 Pro',
-          description: 'iPhone en excellent état, 128GB, couleur Graphite',
-          price: 750,
-          category: 'Électronique',
-          images: ['/placeholder-phone.jpg'],
-          status: 'active',
-          views: 245,
-          likes: 18,
-          created_at: '2024-01-15',
-          messages_count: 3
-        },
-        {
-          id: 2,
-          title: 'MacBook Air M2',
-          description: 'MacBook Air 2022, 256GB SSD, 8GB RAM',
-          price: 950,
-          category: 'Électronique',
-          images: ['/placeholder-laptop.jpg'],
-          status: 'active',
-          views: 156,
-          likes: 12,
-          created_at: '2024-01-12',
-          messages_count: 1
-        },
-        {
-          id: 3,
-          title: 'PlayStation 5',
-          description: 'PS5 avec 2 manettes, jeux inclus',
-          price: 550,
-          category: 'Gaming',
-          images: ['/placeholder-ps5.jpg'],
-          status: 'sold',
-          views: 423,
-          likes: 34,
-          created_at: '2024-01-10',
-          messages_count: 0
-        }
-      ];
+      // Fetch user's products from Supabase
+      const { data: productsData, error: productsError } = await supabase
+        .from('products')
+        .select('*')
+        .eq('seller_id', currentUser.id)
+        .order('created_at', { ascending: false });
 
-      // Simulation des messages
+      if (productsError) throw productsError;
+      setProducts(productsData || []);
+
+      // TODO: Remplacer par la vraie logique de récupération des messages
+      // Pour l'instant, nous gardons les données simulées pour les messages.
       const mockMessages = [
         {
           id: 1,
-          product_id: 1,
-          product_title: 'iPhone 13 Pro',
+          product_id: productsData[0]?.id || 1,
+          product_title: productsData[0]?.title || 'Exemple de produit',
           sender_name: 'Alice Martin',
           sender_avatar: '/placeholder-avatar.jpg',
           message: 'Bonjour, est-ce que le téléphone est toujours disponible ?',
@@ -95,31 +64,17 @@ export default function DashboardPage() {
         },
         {
           id: 2,
-          product_id: 1,
-          product_title: 'iPhone 13 Pro',
+          product_id: productsData[0]?.id || 1,
+          product_title: productsData[0]?.title || 'Exemple de produit',
           sender_name: 'Bob Dupont',
           sender_avatar: '/placeholder-avatar.jpg',
           message: 'Pouvez-vous me donner plus de détails sur l\'état de la batterie ?',
           timestamp: '2024-01-16T09:15:00Z',
           read: true
-        },
-        {
-          id: 3,
-          product_id: 2,
-          product_title: 'MacBook Air M2',
-          sender_name: 'Claire Bernard',
-          sender_avatar: '/placeholder-avatar.jpg',
-          message: 'Bonjour, je suis intéressée par le MacBook. Est-il possible de le voir ?',
-          timestamp: '2024-01-15T16:45:00Z',
-          read: false
         }
       ];
-
-      // Simuler un délai de chargement
-      await new Promise(resolve => setTimeout(resolve, 500));
-      
-      setProducts(mockProducts);
       setMessages(mockMessages);
+
     } catch (error) {
       console.error('Erreur lors de la récupération des données:', error);
     } finally {
@@ -130,28 +85,41 @@ export default function DashboardPage() {
   const handleDeleteProduct = async (productId) => {
     if (confirm('Êtes-vous sûr de vouloir supprimer cette annonce ?')) {
       try {
-        // Simulation de la suppression
+        const { error } = await supabase.from('products').delete().eq('id', productId);
+        if (error) throw error;
+
         setProducts(prev => prev.filter(p => p.id !== productId));
-        console.log('Produit supprimé:', productId);
+        alert('Annonce supprimée avec succès.');
       } catch (error) {
         console.error('Erreur lors de la suppression:', error);
+        alert('Une erreur est survenue lors de la suppression.');
       }
     }
   };
 
   const handleMarkAsSold = async (productId) => {
-    try {
-      // Simulation du marquage comme vendu
-      setProducts(prev => prev.map(p => 
-        p.id === productId ? { ...p, status: 'sold' } : p
-      ));
-      console.log('Produit marqué comme vendu:', productId);
-    } catch (error) {
-      console.error('Erreur lors du marquage:', error);
+     if (confirm('Marquer cette annonce comme vendue ?')) {
+      try {
+        const { data, error } = await supabase
+          .from('products')
+          .update({ status: 'sold' })
+          .eq('id', productId)
+          .select()
+          .single();
+
+        if (error) throw error;
+
+        setProducts(prev => prev.map(p => (p.id === productId ? data : p)));
+        alert('Annonce marquée comme vendue.');
+      } catch (error) {
+        console.error('Erreur lors du marquage:', error);
+        alert('Une erreur est survenue.');
+      }
     }
   };
 
   const handleMarkMessageAsRead = async (messageId) => {
+    // TODO: Implémenter la mise à jour dans la BDD
     try {
       setMessages(prev => prev.map(m => 
         m.id === messageId ? { ...m, read: true } : m
@@ -213,60 +181,28 @@ export default function DashboardPage() {
       <Header />
       
       <div className="max-w-6xl mx-auto px-4 py-8">
-        {/* En-tête */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">Tableau de bord</h1>
           <p className="text-gray-600">
-            Bienvenue, {user.user_metadata?.first_name || user.email?.split('@')[0]} !
+            Bienvenue, {user.user_metadata?.full_name || user.email?.split('@')[0]} !
           </p>
         </div>
 
-        {/* Statistiques */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <div className="bg-white rounded-lg shadow-sm p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600">Annonces actives</p>
-                <p className="text-2xl font-bold text-gray-900">{activeProductsCount}</p>
-              </div>
-              <div className="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center">
-                <svg className="w-6 h-6 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                </svg>
-              </div>
-            </div>
+             <p className="text-sm text-gray-600">Annonces actives</p>
+             <p className="text-2xl font-bold text-gray-900">{activeProductsCount}</p>
           </div>
-
           <div className="bg-white rounded-lg shadow-sm p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600">Produits vendus</p>
-                <p className="text-2xl font-bold text-gray-900">{soldProductsCount}</p>
-              </div>
-              <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                <svg className="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-            </div>
+             <p className="text-sm text-gray-600">Produits vendus</p>
+             <p className="text-2xl font-bold text-gray-900">{soldProductsCount}</p>
           </div>
-
           <div className="bg-white rounded-lg shadow-sm p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600">Messages non lus</p>
-                <p className="text-2xl font-bold text-gray-900">{unreadMessagesCount}</p>
-              </div>
-              <div className="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
-                <svg className="w-6 h-6 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                </svg>
-              </div>
-            </div>
+             <p className="text-sm text-gray-600">Messages non lus</p>
+             <p className="text-2xl font-bold text-gray-900">{unreadMessagesCount}</p>
           </div>
         </div>
 
-        {/* Onglets */}
         <div className="bg-white rounded-lg shadow-sm">
           <div className="border-b border-gray-200">
             <nav className="flex space-x-8 px-6">
@@ -299,7 +235,6 @@ export default function DashboardPage() {
           </div>
 
           <div className="p-6">
-            {/* Onglet Produits */}
             {activeTab === 'products' && (
               <div className="space-y-4">
                 {products.length === 0 ? (
@@ -315,21 +250,20 @@ export default function DashboardPage() {
                 ) : (
                   products.map(product => (
                     <div key={product.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-4">
-                          <div className="w-16 h-16 bg-gray-200 rounded-lg flex items-center justify-center">
-                            <span className="text-gray-400">Img</span>
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between">
+                        <div className="flex items-center space-x-4 mb-4 sm:mb-0">
+                          <div className="w-16 h-16 bg-gray-200 rounded-lg flex items-center justify-center flex-shrink-0">
+                            {product.image_urls && product.image_urls.length > 0 ? (
+                              <img src={product.image_urls[0]} alt={product.title} className="w-full h-full object-cover rounded-lg" />
+                            ) : (
+                              <span className="text-gray-400">Img</span>
+                            )}
                           </div>
                           <div>
                             <h3 className="font-semibold text-gray-900">{product.title}</h3>
                             <p className="text-emerald-500 font-bold">
                               {product.price.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}
                             </p>
-                            <div className="flex items-center space-x-4 text-sm text-gray-500 mt-1">
-                              <span>{product.views} vues</span>
-                              <span>{product.likes} favoris</span>
-                              <span>{product.messages_count} messages</span>
-                            </div>
                           </div>
                         </div>
                         <div className="flex items-center space-x-2">
@@ -340,48 +274,19 @@ export default function DashboardPage() {
                           }`}>
                             {product.status === 'active' ? 'Actif' : 'Vendu'}
                           </span>
-                          
-                          <Link
-                            href={`/products/${product.id}`}
-                            className="text-blue-500 hover:text-blue-600 transition"
-                            title="Voir"
-                          >
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                            </svg>
+                          <Link href={`/products/${product.id}`} className="text-blue-500 hover:text-blue-600 p-1" title="Voir">
+                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
                           </Link>
-                          
-                          <Link
-                            href={`/products/${product.id}/edit`}
-                            className="text-emerald-500 hover:text-emerald-600 transition"
-                            title="Modifier"
-                          >
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                            </svg>
+                          <Link href={`/sell/edit/${product.id}`} className="text-emerald-500 hover:text-emerald-600 p-1" title="Modifier">
+                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                           </Link>
-                          
                           {product.status === 'active' && (
-                            <button
-                              onClick={() => handleMarkAsSold(product.id)}
-                              className="text-blue-500 hover:text-blue-600 transition"
-                              title="Marquer comme vendu"
-                            >
-                              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                              </svg>
+                            <button onClick={() => handleMarkAsSold(product.id)} className="text-blue-500 hover:text-blue-600 p-1" title="Marquer comme vendu">
+                              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                             </button>
                           )}
-                          
-                          <button
-                            onClick={() => handleDeleteProduct(product.id)}
-                            className="text-red-500 hover:text-red-600 transition"
-                            title="Supprimer"
-                          >
-                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                            </svg>
+                          <button onClick={() => handleDeleteProduct(product.id)} className="text-red-500 hover:text-red-600 p-1" title="Supprimer">
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                           </button>
                         </div>
                       </div>
@@ -390,8 +295,6 @@ export default function DashboardPage() {
                 )}
               </div>
             )}
-
-            {/* Onglet Messages */}
             {activeTab === 'messages' && (
               <div className="space-y-4">
                 {messages.length === 0 ? (
@@ -442,7 +345,6 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Actions rapides */}
         <div className="mt-8 flex justify-center space-x-4">
           <Link
             href="/sell/new"

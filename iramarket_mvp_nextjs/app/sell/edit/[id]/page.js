@@ -287,7 +287,7 @@ export default function EditProductPage() {
             <p className="text-gray-600 mb-8">Ce produit n'existe pas ou a été supprimé.</p>
             <Link
               href="/dashboard"
-              className="bg-emerald-500 text-white px-6 py-3 rounded-lg hover:bg-emerald-600 transition"
+              className="bg-iramarket-green text-white px-6 py-3 rounded-lg hover:bg-iramarket-green-dark transition"
             >
               Retour au tableau de bord
             </Link>
@@ -303,8 +303,8 @@ export default function EditProductPage() {
         <Header />
         <div className="max-w-4xl mx-auto px-4 py-8">
           <div className="bg-white rounded-lg shadow-sm p-8 text-center">
-            <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <svg className="w-8 h-8 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="w-16 h-16 bg-iramarket-green-light/30 rounded-full flex items-center justify-center mx-auto mb-4">
+              <svg className="w-8 h-8 text-iramarket-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
             </div>
@@ -373,7 +373,7 @@ export default function EditProductPage() {
                   </div>
                 ))}
                 {uploadedImages.length < 5 && (
-                  <label className="border-2 border-dashed border-gray-300 rounded-lg h-24 flex items-center justify-center cursor-pointer hover:border-emerald-400 transition">
+                  <label className="border-2 border-dashed border-gray-300 rounded-lg h-24 flex items-center justify-center cursor-pointer hover:border-iramarket-green transition">
                     <input
                       type="file"
                       multiple
@@ -404,7 +404,7 @@ export default function EditProductPage() {
                 value={formData.title}
                 onChange={handleChange}
                 maxLength={100}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-iramarket-green focus:border-iramarket-green outline-none"
                 placeholder="Ex: iPhone 13 Pro 128GB"
               />
               <p className="text-xs text-gray-500 mt-1">{formData.title.length}/100 caractères</p>
@@ -422,7 +422,7 @@ export default function EditProductPage() {
                 onChange={handleChange}
                 rows={5}
                 maxLength={2000}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none resize-none"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-iramarket-green focus:border-iramarket-green outline-none resize-none"
                 placeholder="Décrivez votre produit en détail (état, âge, caractéristiques...)"
               />
               <p className="text-xs text-gray-500 mt-1">{formData.description.length}/2000 caractères</p>
@@ -442,7 +442,7 @@ export default function EditProductPage() {
                   onChange={handleChange}
                   min="1"
                   step="0.01"
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-iramarket-green focus:border-iramarket-green outline-none"
                   placeholder="0.00"
                 />
               </div>
@@ -456,7 +456,7 @@ export default function EditProductPage() {
                   name="category"
                   value={formData.category}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-iramarket-green focus:border-iramarket-green outline-none"
                 >
                   <option value="">Sélectionner une catégorie</option>
                   {categories.map(cat => (
@@ -477,7 +477,7 @@ export default function EditProductPage() {
                   name="condition"
                   value={formData.condition}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-iramarket-green focus:border-iramarket-green outline-none"
                 >
                   <option value="">Sélectionner l'état</option>
                   {conditions.map(cond => (
@@ -496,7 +496,7 @@ export default function EditProductPage() {
                   name="location"
                   value={formData.location}
                   onChange={handleChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-iramarket-green focus:border-iramarket-green outline-none"
                   placeholder="Ex: Paris, 75001"
                 />
               </div>
@@ -514,7 +514,7 @@ export default function EditProductPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="flex-1 bg-emerald-500 text-white py-3 rounded-lg font-semibold hover:bg-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 bg-iramarket-green text-white py-3 rounded-lg font-semibold hover:bg-iramarket-green-dark focus:outline-none focus:ring-2 focus:ring-iramarket-green focus:ring-offset-2 transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {saving ? 'Mise à jour en cours...' : 'Enregistrer les modifications'}
               </button>

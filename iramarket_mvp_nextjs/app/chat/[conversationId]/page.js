@@ -151,7 +151,7 @@ export default function ChatPage() {
         <div className="max-w-4xl mx-auto px-4 py-8 text-center">
           <h1 className="text-2xl font-bold text-gray-900 mb-4">Conversation non trouvée</h1>
           <p className="text-gray-600 mb-8">Cette conversation n'existe pas ou vous n'y avez pas accès.</p>
-          <Link href="/dashboard" className="bg-emerald-500 text-white px-6 py-3 rounded-lg">
+          <Link href="/dashboard" className="bg-iramarket-green text-white px-6 py-3 rounded-lg">
             Retour au tableau de bord
           </Link>
         </div>
@@ -177,7 +177,7 @@ export default function ChatPage() {
               </div>
             </div>
             {conversation.product && (
-              <Link href={`/products/${conversation.product.id}`} className="text-emerald-500 hover:text-emerald-600 text-sm font-medium">
+              <Link href={`/products/${conversation.product.id}`} className="text-iramarket-green hover:text-iramarket-green-dark text-sm font-medium">
                 Voir le produit
               </Link>
             )}
@@ -195,7 +195,7 @@ export default function ChatPage() {
                   {showDate && <div className="text-center text-xs text-gray-500 my-4">{formatDate(message.created_at)}</div>}
                   <div className={`flex items-end gap-2 ${isOwnMessage ? 'justify-end' : 'justify-start'}`}>
                     <div className={`max-w-xs lg:max-w-md`}>
-                      <div className={`px-4 py-2 rounded-lg ${isOwnMessage ? 'bg-emerald-500 text-white' : 'bg-gray-100 text-gray-900'}`}>
+                      <div className={`px-4 py-2 rounded-lg ${isOwnMessage ? 'bg-iramarket-green text-white' : 'bg-gray-100 text-gray-900'}`}>
                         <p className="text-sm">{message.content}</p>
                       </div>
                       <div className={`text-xs text-gray-500 mt-1 ${isOwnMessage ? 'text-right' : 'text-left'}`}>
@@ -216,13 +216,13 @@ export default function ChatPage() {
                 value={newMessage}
                 onChange={(e) => setNewMessage(e.target.value)}
                 placeholder="Tapez votre message..."
-                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none"
+                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-iramarket-green focus:border-iramarket-green outline-none"
                 disabled={sending}
               />
               <button
                 type="submit"
                 disabled={!newMessage.trim() || sending}
-                className="bg-emerald-500 text-white p-2 rounded-lg hover:bg-emerald-600 disabled:opacity-50"
+                className="bg-iramarket-green text-white p-2 rounded-lg hover:bg-iramarket-green-dark disabled:opacity-50"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" /></svg>
               </button>

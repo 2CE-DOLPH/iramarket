@@ -61,33 +61,33 @@ export default function HomePage() {
       <Header />
       
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-emerald-500 to-teal-600 text-white">
+      <section className="bg-gradient-to-r from-iramarket-green to-iramarket-green-dark text-white">
         <div className="max-w-7xl mx-auto px-4 py-16 md:py-24">
           <div className="text-center">
             <h1 className="text-4xl md:text-5xl font-bold mb-6">
               Bienvenue sur Iramarket
             </h1>
-            <p className="text-xl md:text-2xl mb-8 text-emerald-50">
+            <p className="text-xl md:text-2xl mb-8 text-white/90">
               La marketplace où vous pouvez acheter et vendre en toute confiance
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 href="/products"
-                className="bg-white text-emerald-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition text-lg"
+                className="bg-white text-iramarket-green-dark px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition text-lg"
               >
                 Découvrir le catalogue
               </Link>
               {!user ? (
                 <Link
                   href="/auth/signup"
-                  className="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-emerald-600 transition text-lg"
+                  className="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-iramarket-green-dark transition text-lg"
                 >
                   S'inscrire gratuitement
                 </Link>
               ) : (
                 <Link
                   href="/sell/new"
-                  className="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-emerald-600 transition text-lg"
+                  className="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-iramarket-green-dark transition text-lg"
                 >
                   Vendre un produit
                 </Link>
@@ -111,8 +111,8 @@ export default function HomePage() {
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="text-center">
-              <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg className="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="w-16 h-16 bg-iramarket-green-light/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg className="w-8 h-8 text-iramarket-green-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                 </svg>
               </div>
@@ -125,8 +125,8 @@ export default function HomePage() {
             </div>
             
             <div className="text-center">
-              <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg className="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="w-16 h-16 bg-iramarket-green-light/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg className="w-8 h-8 text-iramarket-green-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                 </svg>
               </div>
@@ -139,8 +139,8 @@ export default function HomePage() {
             </div>
             
             <div className="text-center">
-              <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg className="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="w-16 h-16 bg-iramarket-green-light/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg className="w-8 h-8 text-iramarket-green-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
               </div>
@@ -169,7 +169,7 @@ export default function HomePage() {
             </div>
             <Link
               href="/products"
-              className="text-emerald-600 hover:text-emerald-700 font-medium flex items-center"
+              className="text-iramarket-green hover:text-iramarket-green-dark font-medium flex items-center"
             >
               Voir tout
               <svg className="w-5 h-5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -203,7 +203,7 @@ export default function HomePage() {
                       )}
                     </div>
                     {product.category && (
-                      <span className="absolute top-2 left-2 bg-emerald-500 text-white px-2 py-1 rounded text-xs">
+                      <span className="absolute top-2 left-2 bg-iramarket-green text-white px-2 py-1 rounded text-xs">
                         {product.category}
                       </span>
                     )}
@@ -219,7 +219,7 @@ export default function HomePage() {
                     </p>
                     
                     {/* Prix */}
-                    <div className="text-2xl font-bold text-emerald-500 mb-3">
+                    <div className="text-2xl font-bold text-iramarket-green mb-3">
                       {product.price.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}
                     </div>
                     
@@ -238,7 +238,7 @@ export default function HomePage() {
                     {/* Actions */}
                     <Link
                       href={`/products/${product.id}`}
-                      className="w-full bg-emerald-500 text-white py-2 rounded-lg text-center hover:bg-emerald-600 transition block"
+                      className="w-full bg-iramarket-green text-white py-2 rounded-lg text-center hover:bg-iramarket-green-dark transition block"
                     >
                       Voir les détails
                     </Link>
@@ -251,32 +251,32 @@ export default function HomePage() {
       </section>
 
       {/* CTA Section */}
-      <section className="bg-emerald-600 text-white py-16">
+      <section className="bg-iramarket-green-dark text-white py-16">
         <div className="max-w-4xl mx-auto px-4 text-center">
           <h2 className="text-3xl font-bold mb-4">
             Prêt à commencer ?
           </h2>
-          <p className="text-xl mb-8 text-emerald-50">
+          <p className="text-xl mb-8 text-white/90">
             Rejoignez des milliers d'utilisateurs et profitez de la meilleure expérience marketplace
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
               href="/products"
-              className="bg-white text-emerald-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition text-lg"
+              className="bg-white text-iramarket-green-dark px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition text-lg"
             >
               Explorer le catalogue
             </Link>
             {!user ? (
               <Link
                 href="/auth/signup"
-                className="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-emerald-600 transition text-lg"
+                className="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-iramarket-green-dark transition text-lg"
               >
                 S'inscrire maintenant
               </Link>
             ) : (
               <Link
                 href="/profile"
-                className="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-emerald-600 transition text-lg"
+                className="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-iramarket-green-dark transition text-lg"
               >
                 Mon profil
               </Link>
@@ -290,7 +290,7 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div>
-              <h3 className="text-xl font-bold mb-4 text-emerald-400">Iramarket</h3>
+              <h3 className="text-xl font-bold mb-4 text-iramarket-green-light">Iramarket</h3>
               <p className="text-gray-400">
                 La marketplace de confiance pour vos achats et ventes en toute sécurité.
               </p>

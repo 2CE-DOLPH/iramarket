@@ -123,7 +123,7 @@ export default function ProductDetailPage() {
             <p className="text-gray-600 mb-8">Ce produit n'existe pas ou a été supprimé.</p>
             <Link
               href="/products"
-              className="bg-emerald-500 text-white px-6 py-3 rounded-lg hover:bg-emerald-600 transition"
+              className="bg-iramarket-green text-white px-6 py-3 rounded-lg hover:bg-iramarket-green-dark transition"
             >
               Retour au catalogue
             </Link>
@@ -139,7 +139,7 @@ export default function ProductDetailPage() {
       
       <div className="max-w-6xl mx-auto px-4 py-8">
         <nav className="flex items-center space-x-2 text-sm text-gray-600 mb-8">
-          <Link href="/products" className="hover:text-emerald-500 transition">
+          <Link href="/products" className="hover:text-iramarket-green transition">
             Catalogue
           </Link>
           <span>/</span>
@@ -169,7 +169,7 @@ export default function ProductDetailPage() {
           <div className="space-y-6">
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full text-sm">
+                <span className="bg-iramarket-green-light/30 text-iramarket-green-dark px-3 py-1 rounded-full text-sm">
                   {product.category}
                 </span>
                 <span className="text-gray-500 text-sm">
@@ -177,7 +177,7 @@ export default function ProductDetailPage() {
                 </span>
               </div>
               <h1 className="text-3xl font-bold text-gray-900 mb-4">{product.title}</h1>
-              <div className="text-3xl font-bold text-emerald-500 mb-4">
+              <div className="text-3xl font-bold text-iramarket-green mb-4">
                 {product.price.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}
               </div>
             </div>
@@ -220,7 +220,7 @@ export default function ProductDetailPage() {
                 <>
                   <button
                     onClick={handleContactSeller}
-                    className="w-full bg-emerald-500 text-white py-3 rounded-lg font-semibold hover:bg-emerald-600 transition"
+                    className="w-full bg-iramarket-green text-white py-3 rounded-lg font-semibold hover:bg-iramarket-green-dark transition"
                   >
                     Contacter le vendeur
                   </button>
@@ -249,7 +249,7 @@ export default function ProductDetailPage() {
                   {!isOwner && (
                     <button
                       onClick={handleContactSeller}
-                      className="text-emerald-500 hover:text-emerald-600 transition"
+                      className="text-iramarket-green hover:text-iramarket-green-dark transition"
                       aria-label="Contacter le vendeur"
                     >
                       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -266,7 +266,7 @@ export default function ProductDetailPage() {
         <div className="mt-12 flex justify-center">
           <Link
             href="/products"
-            className="inline-flex items-center text-emerald-500 hover:text-emerald-600 transition"
+            className="inline-flex items-center text-iramarket-green hover:text-iramarket-green-dark transition"
           >
             <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />

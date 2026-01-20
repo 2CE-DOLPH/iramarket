@@ -96,7 +96,7 @@ export default function ProductsPage() {
                 placeholder="Rechercher un produit..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-iramarket-green focus:border-iramarket-green outline-none"
               />
             </div>
             
@@ -105,7 +105,7 @@ export default function ProductsPage() {
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-iramarket-green focus:border-iramarket-green outline-none"
               >
                 {categories.map(category => (
                   <option key={category} value={category}>
@@ -148,7 +148,7 @@ export default function ProductsPage() {
                       )}
                   </div>
                   {product.category && (
-                    <span className="absolute top-2 left-2 bg-emerald-500 text-white px-2 py-1 rounded text-xs">
+                    <span className="absolute top-2 left-2 bg-iramarket-green text-white px-2 py-1 rounded text-xs">
                       {product.category}
                     </span>
                   )}
@@ -160,7 +160,7 @@ export default function ProductsPage() {
                   <p className="text-gray-600 text-sm mb-3 line-clamp-2">{product.description}</p>
                   
                   {/* Prix */}
-                  <div className="text-2xl font-bold text-emerald-500 mb-3">
+                  <div className="text-2xl font-bold text-iramarket-green mb-3">
                     {product.price.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}
                   </div>
                   
@@ -174,13 +174,13 @@ export default function ProductsPage() {
                   <div className="flex gap-2">
                     <Link
                       href={`/products/${product.id}`}
-                      className="flex-1 bg-emerald-500 text-white py-2 px-4 rounded-lg text-center hover:bg-emerald-600 transition"
+                      className="flex-1 bg-iramarket-green text-white py-2 px-4 rounded-lg text-center hover:bg-iramarket-green-dark transition"
                     >
                       Voir détails
                     </Link>
                     <button
                       onClick={() => handleMessageClick(product.id)}
-                      className="flex-1 border border-emerald-500 text-emerald-500 py-2 px-4 rounded-lg hover:bg-emerald-50 transition"
+                      className="flex-1 border border-iramarket-green text-iramarket-green py-2 px-4 rounded-lg hover:bg-iramarket-green-light/20 transition"
                     >
                       Contacter
                     </button>

@@ -89,7 +89,7 @@ export default function NewChatPage() {
           <div>
             <h1 className="text-2xl font-bold text-red-600 mb-4">Erreur</h1>
             <p className="text-gray-700">{error}</p>
-            <Link href="/" className="mt-6 inline-block bg-emerald-500 text-white px-6 py-3 rounded-lg">
+            <Link href="/" className="mt-6 inline-block bg-iramarket-green text-white px-6 py-3 rounded-lg">
               Retour à l\'accueil
             </Link>
           </div>

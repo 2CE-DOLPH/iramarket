@@ -210,7 +210,7 @@ export default function DashboardPage() {
                 onClick={() => setActiveTab('products')}
                 className={`py-4 px-1 border-b-2 font-medium text-sm ${
                   activeTab === 'products'
-                    ? 'border-emerald-500 text-emerald-500'
+                    ? 'border-iramarket-green text-iramarket-green'
                     : 'border-transparent text-gray-500 hover:text-gray-700'
                 }`}
               >
@@ -220,8 +220,7 @@ export default function DashboardPage() {
                 onClick={() => setActiveTab('messages')}
                 className={`py-4 px-1 border-b-2 font-medium text-sm relative ${
                   activeTab === 'messages'
-                    ? 'border-emerald-500 text-emerald-500'
-                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                                          ? 'border-iramarket-green text-iramarket-green'                    : 'border-transparent text-gray-500 hover:text-gray-700'
                 }`}
               >
                 Messages
@@ -242,7 +241,7 @@ export default function DashboardPage() {
                     <p className="text-gray-500 mb-4">Vous n'avez pas encore d'annonces</p>
                     <Link
                       href="/sell/new"
-                      className="bg-emerald-500 text-white px-6 py-3 rounded-lg hover:bg-emerald-600 transition"
+                      className="bg-iramarket-green text-white px-6 py-3 rounded-lg hover:bg-iramarket-green-dark transition"
                     >
                       Publier une annonce
                     </Link>
@@ -261,7 +260,7 @@ export default function DashboardPage() {
                           </div>
                           <div>
                             <h3 className="font-semibold text-gray-900">{product.title}</h3>
-                            <p className="text-emerald-500 font-bold">
+                            <p className="text-iramarket-green font-bold">
                               {product.price.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}
                             </p>
                           </div>
@@ -269,7 +268,7 @@ export default function DashboardPage() {
                         <div className="flex items-center space-x-2">
                           <span className={`px-2 py-1 rounded-full text-xs font-medium ${
                             product.status === 'active' 
-                              ? 'bg-green-100 text-green-700' 
+                              ? 'bg-iramarket-green-light/20 text-iramarket-green-dark' 
                               : 'bg-gray-100 text-gray-700'
                           }`}>
                             {product.status === 'active' ? 'Actif' : 'Vendu'}
@@ -277,7 +276,7 @@ export default function DashboardPage() {
                           <Link href={`/products/${product.id}`} className="text-blue-500 hover:text-blue-600 p-1" title="Voir">
                              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
                           </Link>
-                          <Link href={`/sell/edit/${product.id}`} className="text-emerald-500 hover:text-emerald-600 p-1" title="Modifier">
+                          <Link href={`/sell/edit/${product.id}`} className="text-iramarket-green hover:text-iramarket-green-dark p-1" title="Modifier">
                              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                           </Link>
                           {product.status === 'active' && (
@@ -306,7 +305,7 @@ export default function DashboardPage() {
                     <div
                       key={message.id}
                       className={`border rounded-lg p-4 hover:shadow-md transition cursor-pointer ${
-                        !message.read ? 'border-emerald-200 bg-emerald-50' : 'border-gray-200'
+                        !message.read ? 'border-iramarket-green-light/50 bg-iramarket-green-light/20' : 'border-gray-200'
                       }`}
                       onClick={() => handleMarkMessageAsRead(message.id)}
                     >
@@ -317,7 +316,7 @@ export default function DashboardPage() {
                             <div className="flex items-center space-x-2">
                               <p className="font-semibold text-gray-900">{message.sender_name}</p>
                               {!message.read && (
-                                <span className="bg-emerald-500 text-white text-xs px-2 py-1 rounded-full">Nouveau</span>
+                                <span className="bg-iramarket-green text-white text-xs px-2 py-1 rounded-full">Nouveau</span>
                               )}
                             </div>
                             <p className="text-sm text-gray-600">concernant : {message.product_title}</p>
@@ -330,7 +329,7 @@ export default function DashboardPage() {
                           </p>
                           <Link
                             href={`/chat/${message.sender_name}?product=${message.product_id}`}
-                            className="text-emerald-500 hover:text-emerald-600 transition text-sm font-medium"
+                            className="text-iramarket-green hover:text-iramarket-green-dark transition text-sm font-medium"
                             onClick={(e) => e.stopPropagation()}
                           >
                             Répondre
@@ -348,7 +347,7 @@ export default function DashboardPage() {
         <div className="mt-8 flex justify-center space-x-4">
           <Link
             href="/sell/new"
-            className="bg-emerald-500 text-white px-6 py-3 rounded-lg hover:bg-emerald-600 transition"
+            className="bg-iramarket-green text-white px-6 py-3 rounded-lg hover:bg-iramarket-green-dark transition"
           >
             Publier une nouvelle annonce
           </Link>

@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabaseClient';
 import { getFrenchErrorMessage } from '@/lib/auth-errors';
+import { Input } from '@/components/ui/Input';
+import { Button } from '@/components/ui/Button';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -49,7 +51,7 @@ export default function LoginPage() {
           <div className="rounded-md shadow-sm -space-y-px">
             <div>
               <label htmlFor="email" className="sr-only">Adresse email</label>
-              <input
+              <Input
                 id="email"
                 name="email"
                 type="email"
@@ -57,13 +59,13 @@ export default function LoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-iramarket-green focus:border-iramarket-green focus:z-10 sm:text-sm"
+                className="rounded-none rounded-t-md" // Specific styles for this stacked input
                 placeholder="Adresse email"
               />
             </div>
             <div>
               <label htmlFor="password" className="sr-only">Mot de passe</label>
-              <input
+              <Input
                 id="password"
                 name="password"
                 type="password"
@@ -71,7 +73,7 @@ export default function LoginPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-iramarket-green focus:border-iramarket-green focus:z-10 sm:text-sm"
+                className="rounded-none rounded-b-md" // Specific styles for this stacked input
                 placeholder="Mot de passe"
               />
             </div>
@@ -91,13 +93,13 @@ export default function LoginPage() {
           )}
 
           <div>
-            <button
+            <Button
               type="submit"
               disabled={loading}
-              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-bold rounded-md text-white bg-iramarket-green hover:bg-iramarket-green-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-iramarket-green-light disabled:opacity-50"
+              className="w-full"
             >
               {loading ? 'Connexion...' : 'Se connecter'}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

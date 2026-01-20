@@ -140,7 +140,7 @@ export default function ProfilePage() {
           <div className="lg:col-span-2">
             <div className="bg-white rounded-lg shadow-sm p-8">
               <div className="flex items-center space-x-6 mb-8">
-                <div className="w-24 h-24 bg-emerald-500 rounded-full flex items-center justify-center text-white text-3xl font-bold">
+                <div className="w-24 h-24 bg-iramarket-green rounded-full flex items-center justify-center text-white text-3xl font-bold">
                   {user.avatar_url ? (
                     <img src={user.avatar_url} alt="Avatar" className="w-full h-full rounded-full object-cover" />
                   ) : (
@@ -208,9 +208,9 @@ export default function ProfilePage() {
             <div className="bg-white rounded-lg shadow-sm p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Accès rapide</h3>
               <ul className="space-y-3">
-                 <li><Link href="/dashboard" className="flex items-center space-x-3 text-gray-700 hover:text-emerald-500 transition">Tableau de bord</Link></li>
-                 <li><Link href="/sell/new" className="flex items-center space-x-3 text-gray-700 hover:text-emerald-500 transition">Vendre un produit</Link></li>
-                 <li><Link href="/products" className="flex items-center space-x-3 text-gray-700 hover:text-emerald-500 transition">Catalogue</Link></li>
+                 <li><Link href="/dashboard" className="flex items-center space-x-3 text-gray-700 hover:text-iramarket-green transition">Tableau de bord</Link></li>
+                 <li><Link href="/sell/new" className="flex items-center space-x-3 text-gray-700 hover:text-iramarket-green transition">Vendre un produit</Link></li>
+                 <li><Link href="/products" className="flex items-center space-x-3 text-gray-700 hover:text-iramarket-green transition">Catalogue</Link></li>
               </ul>
             </div>
           </div>

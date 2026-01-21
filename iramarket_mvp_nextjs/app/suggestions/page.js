@@ -17,6 +17,7 @@ export default function SuggestionsPage() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState('');
+  const [countdown, setCountdown] = useState(0);
 
   useEffect(() => {
     setMounted(true);
@@ -34,6 +35,19 @@ export default function SuggestionsPage() {
       }
     }
   }, []);
+
+  // Effet pour gérer le décompte
+  useEffect(() => {
+    if (countdown > 0) {
+      const timer = setTimeout(() => {
+        setCountdown(countdown - 1);
+      }, 1000);
+      return () => clearTimeout(timer);
+    } else if (countdown === 0 && submitMessage.includes('Merci')) {
+      // Rafraîchir la page quand le décompte atteint 0
+      window.location.reload();
+    }
+  }, [countdown, submitMessage]);
 
   const checkUser = async () => {
     try {
@@ -94,10 +108,8 @@ export default function SuggestionsPage() {
       // Nettoyer le localStorage après soumission réussie
       localStorage.removeItem('suggestionFormData');
       
-      // Rafraîchir la page après un court délai pour montrer le message de confirmation
-      setTimeout(() => {
-        window.location.reload();
-      }, 3000);
+      // Démarrer le décompte de 8 secondes avant rafraîchissement
+      setCountdown(8);
     } catch (error) {
       console.error('Erreur lors de l\'envoi de la suggestion:', error);
       setSubmitMessage(`Une erreur est survenue lors de l'envoi: ${error.message}`);
@@ -226,12 +238,34 @@ export default function SuggestionsPage() {
 
           {/* Message de confirmation */}
           {submitMessage && (
-            <div className={`mt-6 p-4 rounded-lg ${
+            <div className={`mt-6 p-6 rounded-lg ${
               submitMessage.includes('Merci') 
                 ? 'bg-green-50 border border-green-200 text-green-800' 
                 : 'bg-red-50 border border-red-200 text-red-800'
             }`}>
-              {submitMessage}
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="flex items-center mb-2">
+                    <svg className="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      {submitMessage.includes('Merci') ? (
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      ) : (
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      )}
+                    </svg>
+                    <span className="font-semibold">
+                      {submitMessage.includes('Merci') ? 'Suggestion envoyée avec succès !' : 'Erreur'}
+                    </span>
+                  </div>
+                  <p className="text-sm">{submitMessage}</p>
+                </div>
+                {countdown > 0 && (
+                  <div className="text-center">
+                    <div className="text-2xl font-bold text-green-600">{countdown}</div>
+                    <p className="text-xs text-gray-600">rafraîchissement automatique</p>
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </div>

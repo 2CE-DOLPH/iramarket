@@ -81,7 +81,6 @@ export default function SuggestionsPage() {
             user_name: user.user_metadata?.full_name || user.email,
             subject: formData.subject,
             message: formData.message,
-            created_at: new Date().toISOString()
           }
         ]);
 
@@ -101,7 +100,7 @@ export default function SuggestionsPage() {
       }, 3000);
     } catch (error) {
       console.error('Erreur lors de l\'envoi de la suggestion:', error);
-      setSubmitMessage('Une erreur est survenue. Veuillez réessayer plus tard.');
+      setSubmitMessage(`Une erreur est survenue lors de l'envoi: ${error.message}`);
     } finally {
       setIsSubmitting(false);
     }

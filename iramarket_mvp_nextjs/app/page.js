@@ -300,6 +300,7 @@ export default function HomePage() {
               <h4 className="font-semibold mb-4">Navigation</h4>
               <ul className="space-y-2">
                 <li><Link href="/products" className="text-gray-400 hover:text-white transition">Catalogue</Link></li>
+                <li><Link href="/suggestions" className="text-gray-400 hover:text-white transition">Suggestions</Link></li>
                 <li><Link href="/sell/new" className="text-gray-400 hover:text-white transition">Vendre</Link></li>
                 <li><Link href="/dashboard" className="text-gray-400 hover:text-white transition">Tableau de bord</Link></li>
               </ul>

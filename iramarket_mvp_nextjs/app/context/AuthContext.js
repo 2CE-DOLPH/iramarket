@@ -17,25 +17,50 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Demander à Supabase de nous donner l'utilisateur actuel
-    const getInitialUser = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      setUser(session?.user ?? null);
-      setLoading(false);
+    // Cette fonction récupère les données de profil et les fusionne avec les données d'authentification
+    const fetchFullUserData = async (authUser) => {
+      if (!authUser) {
+        setUser(null);
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const { data: profile, error } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', authUser.id)
+          .single();
+
+        if (error) {
+          console.error("Erreur lors de la récupération du profil:", error);
+          setUser(authUser); // Retombe sur l'utilisateur de base si le profil n'est pas trouvé
+        } else {
+          // Fusionne l'utilisateur de l'authentification et les données du profil
+          setUser({ ...authUser, ...profile });
+        }
+      } catch (e) {
+          console.error("Erreur catchée lors de la récupération du profil:", e);
+          setUser(authUser);
+      } finally {
+        setLoading(false);
+      }
     };
 
-    getInitialUser();
+    // 1. Récupérer la session initiale
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      fetchFullUserData(session?.user ?? null);
+    });
 
-    // Mettre en place l'écouteur en temps réel
-    // Supabase nous préviendra à chaque fois que l'état de connexion change (connexion, déconnexion)
+    // 2. Écouter les changements d'état d'authentification
     const { data: authListener } = supabase.auth.onAuthStateChange(
       (event, session) => {
-        setUser(session?.user ?? null);
-        setLoading(false);
+        setLoading(true);
+        fetchFullUserData(session?.user ?? null);
       }
     );
 
-    // Nettoyer l'écouteur quand le composant est "démonté" pour éviter les fuites de mémoire
+    // Nettoyer l'écouteur
     return () => {
       authListener?.subscription.unsubscribe();
     };
@@ -46,7 +71,6 @@ export function AuthProvider({ children }) {
     loading,
   };
 
-  // Le Provider rend le "value" (l'information sur l'utilisateur) accessible à tous ses enfants.
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

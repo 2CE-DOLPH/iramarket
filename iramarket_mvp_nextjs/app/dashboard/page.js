@@ -5,8 +5,9 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabaseClient';
 import Header from '@/components/Header';
 import Link from 'next/link';
+import withSellerProtection from '@/components/withSellerProtection';
 
-export default function DashboardPage() {
+function DashboardPage() {
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
 
@@ -362,3 +363,5 @@ export default function DashboardPage() {
     </div>
   );
 }
+
+export default withSellerProtection(DashboardPage);

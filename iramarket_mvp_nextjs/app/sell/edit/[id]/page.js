@@ -5,8 +5,9 @@ import { useRouter, useParams } from 'next/navigation';
 import { supabase } from '@/lib/supabaseClient';
 import Header from '@/components/Header';
 import Link from 'next/link';
+import withSellerProtection from '@/components/withSellerProtection';
 
-export default function EditProductPage() {
+function EditProductPage() {
   const router = useRouter();
   const params = useParams();
   const productId = params.id;
@@ -532,3 +533,5 @@ export default function EditProductPage() {
     </div>
   );
 }
+
+export default withSellerProtection(EditProductPage);

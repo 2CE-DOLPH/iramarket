@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabaseClient';
 import Link from 'next/link';
+import OAuthButton from '@/components/OAuthButton';
 
 export default function SignupPage() {
   const router = useRouter();
@@ -224,6 +225,22 @@ export default function SignupPage() {
               {loading ? 'Inscription en cours...' : 'Créer mon compte'}
             </button>
           </div>
+
+        <div className="mt-6 flex flex-col gap-4">
+          <div className="relative flex items-center justify-center text-xs">
+            <span className="absolute bg-white px-2 text-gray-400">Ou</span>
+            <div className="w-full border-t border-gray-200"></div>
+          </div>
+          <OAuthButton provider="google">
+            <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12.24 10.285V14.49H19.352C19.167 15.65 18.773 17.584 12.24 17.584C7.942 17.584 4.417 14.077 4.417 9.873C4.417 5.669 7.942 2.162 12.24 2.162C14.735 2.162 16.516 3.197 17.653 4.295L20.672 1.258C18.572 -.838 15.636 0 12.24 0C5.466 0 0 5.093 0 9.873C0 14.653 5.466 19.746 12.24 19.746C18.913 19.746 23.333 14.805 23.333 9.77C23.333 9.07 23.277 8.528 23.187 7.986H12.24Z" fill="#EA4335"/>
+              <path d="M0 9.873V12.19H4.417V9.873H0Z" fill="#FBBC04"/>
+              <path d="M0 7.986L0 9.873H4.417V7.986H0Z" fill="#34A853"/>
+              <path d="M12.24 0L12.24 2.162H23.187C23.097 1.62 22.95 1.156 22.748 0.692L20.672 1.258C20.08 0.444 19.352 0 12.24 0Z" fill="#4285F4"/>
+            </svg>
+            Continuer avec Google
+          </OAuthButton>
+        </div>
         </form>
       </div>
     </div>

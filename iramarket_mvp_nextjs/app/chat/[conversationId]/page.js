@@ -26,6 +26,27 @@ export default function ChatPage() {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  // Step 2: Mark incoming messages as read
+  useEffect(() => {
+    if (!user || messages.length === 0) return;
+
+    const markMessagesAsRead = async () => {
+      const unreadMessageIds = messages
+        .filter(msg => !msg.read_at && msg.sender_id !== user.id)
+        .map(msg => msg.id);
+
+      if (unreadMessageIds.length > 0) {
+        await supabase
+          .from('messages')
+          .update({ read_at: new Date().toISOString() })
+          .in('id', unreadMessageIds);
+      }
+    };
+
+    markMessagesAsRead();
+  }, [messages, user]);
+
+
   const fetchChatData = useCallback(async (currentUser) => {
     if (!currentUser || !conversationId) return;
 
@@ -55,10 +76,10 @@ export default function ChatPage() {
       const otherP = currentUser.id === convData.buyer.id ? convData.seller : convData.buyer;
       setOtherUser(otherP);
 
-      // Fetch initial messages
+      // Fetch initial messages, including the new 'read_at' column
       const { data: initialMessages, error: messagesError } = await supabase
         .from('messages')
-        .select('*')
+        .select('*, read_at')
         .eq('conversation_id', conversationId)
         .order('created_at', { ascending: true });
 
@@ -85,7 +106,7 @@ export default function ChatPage() {
 
     checkUserAndFetchData();
     
-    // Set up real-time subscription
+    // Set up real-time subscription for both new messages and read status updates
     const channel = supabase
       .channel(`chat:${conversationId}`)
       .on('postgres_changes', { 
@@ -94,7 +115,24 @@ export default function ChatPage() {
         table: 'messages',
         filter: `conversation_id=eq.${conversationId}`
       }, (payload) => {
-        setMessages(currentMessages => [...currentMessages, payload.new]);
+        // To prevent duplicates, only add the message if it's from the other user.
+        // The sender's own message is added optimistically in handleSendMessage.
+        if (user && payload.new.sender_id !== user.id) {
+          setMessages(currentMessages => [...currentMessages, payload.new]);
+        }
+      })
+      .on('postgres_changes', {
+        event: 'UPDATE',
+        schema: 'public',
+        table: 'messages',
+        filter: `conversation_id=eq.${conversationId}`
+      }, (payload) => {
+         // When a message is updated (e.g., read_at is set), update its state
+        setMessages(currentMessages => 
+          currentMessages.map(msg => 
+            msg.id === payload.new.id ? payload.new : msg
+          )
+        );
       })
       .subscribe();
 
@@ -121,7 +159,7 @@ export default function ChatPage() {
         sender_id: user.id,
         content: newMessage.trim(),
       })
-      .select()
+      .select('*, read_at') // Also select the new read_at column
       .single();
 
     if (error) {
@@ -206,8 +244,15 @@ export default function ChatPage() {
                       <div className={`px-4 py-2 rounded-lg ${isOwnMessage ? 'bg-iramarket-green text-white' : 'bg-gray-100 text-gray-900'}`}>
                         <p className="text-sm">{message.content}</p>
                       </div>
-                      <div className={`text-xs text-gray-500 mt-1 ${isOwnMessage ? 'text-right' : 'text-left'}`}>
-                        {formatTime(message.created_at)}
+                      <div className={`flex items-center space-x-2 mt-1 ${isOwnMessage ? 'justify-end' : 'justify-start'}`}>
+                        <span className={`text-xs text-gray-500`}>
+                          {formatTime(message.created_at)}
+                        </span>
+                        {isOwnMessage && (
+                          <span className={`text-xs ${message.read_at ? 'text-blue-500' : 'text-gray-400'}`}>
+                            {message.read_at ? 'Lu' : 'Délivré'}
+                          </span>
+                        )}
                       </div>
                     </div>
                   </div>

@@ -64,26 +64,29 @@ function DashboardPage() {
 
       if (conversationsError) throw conversationsError;
 
-      // For each conversation, fetch the last message
+      // For each conversation, fetch the last message to determine read status
       const conversationsWithLastMessage = await Promise.all(
         (conversationsData || []).map(async (conv) => {
           const { data: lastMessage, error: messageError } = await supabase
             .from('messages')
-            .select('content, created_at')
+            .select('content, created_at, sender_id, read_at') // Fetch sender_id and read_at
             .eq('conversation_id', conv.id)
             .order('created_at', { ascending: false })
             .limit(1)
             .single();
 
-          if (messageError && messageError.code !== 'PGRST116') { // PGRST116: no rows found (no messages yet)
+          if (messageError && messageError.code !== 'PGRST116') { // PGRST116: no rows found
             console.error(`Error fetching last message for conversation ${conv.id}:`, messageError);
           }
+
+          // A conversation is unread for the seller if the last message is from the buyer and it hasn't been read.
+          const isUnread = lastMessage && lastMessage.sender_id === conv.buyer.id && !lastMessage.read_at;
 
           return {
             ...conv,
             lastMessageContent: lastMessage?.content || 'Aucun message encore.',
             lastMessageTimestamp: lastMessage?.created_at || conv.created_at,
-            read: false, // Placeholder for future read status implementation
+            read: !isUnread, // `read` is true if the conversation is NOT unread
           };
         })
       );

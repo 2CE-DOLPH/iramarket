@@ -113,15 +113,23 @@ export default function ChatPage() {
 
     setSending(true);
     
-    const { error } = await supabase.from('messages').insert({
-      conversation_id: conversationId,
-      sender_id: user.id,
-      content: newMessage.trim(),
-    });
+    // We add .select().single() to get the newly created record back
+    const { data: newMessageRecord, error } = await supabase
+      .from('messages')
+      .insert({
+        conversation_id: conversationId,
+        sender_id: user.id,
+        content: newMessage.trim(),
+      })
+      .select()
+      .single();
 
     if (error) {
       console.error("Erreur lors de l'envoi du message:", error);
-    } else {
+    } else if (newMessageRecord) {
+      // Add the new message to the local state for an instant UI update for the sender.
+      // The real-time subscription will handle updates for the other user.
+      setMessages(currentMessages => [...currentMessages, newMessageRecord]);
       setNewMessage('');
     }
     setSending(false);

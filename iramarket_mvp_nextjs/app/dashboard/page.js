@@ -18,7 +18,7 @@ function DashboardPage() {
 
   const [user, setUser] = useState(null);
   const [products, setProducts] = useState([]);
-  const [messages, setMessages] = useState([]);
+  const [conversations, setConversations] = useState([]); // Renamed from messages to conversations for clarity
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('products');
 
@@ -50,31 +50,44 @@ function DashboardPage() {
       if (productsError) throw productsError;
       setProducts(productsData || []);
 
-      // TODO: Remplacer par la vraie logique de récupération des messages
-      // Pour l'instant, nous gardons les données simulées pour les messages.
-      const mockMessages = [
-        {
-          id: 1,
-          product_id: productsData[0]?.id || 1,
-          product_title: productsData[0]?.title || 'Exemple de produit',
-          sender_name: 'Alice Martin',
-          sender_avatar: '/placeholder-avatar.jpg',
-          message: 'Bonjour, est-ce que le téléphone est toujours disponible ?',
-          timestamp: '2024-01-16T10:30:00Z',
-          read: false
-        },
-        {
-          id: 2,
-          product_id: productsData[0]?.id || 1,
-          product_title: productsData[0]?.title || 'Exemple de produit',
-          sender_name: 'Bob Dupont',
-          sender_avatar: '/placeholder-avatar.jpg',
-          message: 'Pouvez-vous me donner plus de détails sur l\'état de la batterie ?',
-          timestamp: '2024-01-16T09:15:00Z',
-          read: true
-        }
-      ];
-      setMessages(mockMessages);
+      // Fetch conversations where the current user is the seller
+      const { data: conversationsData, error: conversationsError } = await supabase
+        .from('conversations')
+        .select(`
+          id,
+          created_at,
+          product:products(id, title, image_urls),
+          buyer:profiles!conversations_buyer_id_fkey(id, full_name, avatar_url)
+        `)
+        .eq('seller_id', currentUser.id)
+        .order('created_at', { ascending: false });
+
+      if (conversationsError) throw conversationsError;
+
+      // For each conversation, fetch the last message
+      const conversationsWithLastMessage = await Promise.all(
+        (conversationsData || []).map(async (conv) => {
+          const { data: lastMessage, error: messageError } = await supabase
+            .from('messages')
+            .select('content, created_at')
+            .eq('conversation_id', conv.id)
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .single();
+
+          if (messageError && messageError.code !== 'PGRST116') { // PGRST116: no rows found (no messages yet)
+            console.error(`Error fetching last message for conversation ${conv.id}:`, messageError);
+          }
+
+          return {
+            ...conv,
+            lastMessageContent: lastMessage?.content || 'Aucun message encore.',
+            lastMessageTimestamp: lastMessage?.created_at || conv.created_at,
+            read: false, // Placeholder for future read status implementation
+          };
+        })
+      );
+      setConversations(conversationsWithLastMessage); // Correctly setting conversations state
 
     } catch (error) {
       console.error('Erreur lors de la récupération des données:', error);
@@ -83,54 +96,9 @@ function DashboardPage() {
     }
   };
 
-  const handleDeleteProduct = async (productId) => {
-    if (confirm('Êtes-vous sûr de vouloir supprimer cette annonce ?')) {
-      try {
-        const { error } = await supabase.from('products').delete().eq('id', productId);
-        if (error) throw error;
+  // Removed handleMarkMessageAsRead as 'read' status is not yet implemented in DB.
 
-        setProducts(prev => prev.filter(p => p.id !== productId));
-        alert('Annonce supprimée avec succès.');
-      } catch (error) {
-        console.error('Erreur lors de la suppression:', error);
-        alert('Une erreur est survenue lors de la suppression.');
-      }
-    }
-  };
-
-  const handleMarkAsSold = async (productId) => {
-     if (confirm('Marquer cette annonce comme vendue ?')) {
-      try {
-        const { data, error } = await supabase
-          .from('products')
-          .update({ status: 'sold' })
-          .eq('id', productId)
-          .select()
-          .single();
-
-        if (error) throw error;
-
-        setProducts(prev => prev.map(p => (p.id === productId ? data : p)));
-        alert('Annonce marquée comme vendue.');
-      } catch (error) {
-        console.error('Erreur lors du marquage:', error);
-        alert('Une erreur est survenue.');
-      }
-    }
-  };
-
-  const handleMarkMessageAsRead = async (messageId) => {
-    // TODO: Implémenter la mise à jour dans la BDD
-    try {
-      setMessages(prev => prev.map(m => 
-        m.id === messageId ? { ...m, read: true } : m
-      ));
-    } catch (error) {
-      console.error('Erreur lors du marquage du message:', error);
-    }
-  };
-
-  const unreadMessagesCount = messages.filter(m => !m.read).length;
+  const unreadConversationsCount = conversations.filter(conv => !conv.read).length; // Now uses conversations state
   const activeProductsCount = products.filter(p => p.status === 'active').length;
   const soldProductsCount = products.filter(p => p.status === 'sold').length;
 
@@ -200,7 +168,7 @@ function DashboardPage() {
           </div>
           <div className="bg-white rounded-lg shadow-sm p-6">
              <p className="text-sm text-gray-600">Messages non lus</p>
-             <p className="text-2xl font-bold text-gray-900">{unreadMessagesCount}</p>
+             <p className="text-2xl font-bold text-gray-900">{unreadConversationsCount}</p>
           </div>
         </div>
 
@@ -225,9 +193,9 @@ function DashboardPage() {
                 }`}
               >
                 Messages
-                {unreadMessagesCount > 0 && (
+                {unreadConversationsCount > 0 && (
                   <span className="absolute -top-1 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
-                    {unreadMessagesCount}
+                    {unreadConversationsCount}
                   </span>
                 )}
               </button>
@@ -297,39 +265,41 @@ function DashboardPage() {
             )}
             {activeTab === 'messages' && (
               <div className="space-y-4">
-                {messages.length === 0 ? (
+                {conversations.length === 0 ? (
                   <div className="text-center py-12">
                     <p className="text-gray-500">Vous n'avez reçu aucun message</p>
                   </div>
                 ) : (
-                  messages.map(message => (
+                  conversations.map(conv => (
                     <div
-                      key={message.id}
+                      key={conv.id}
                       className={`border rounded-lg p-4 hover:shadow-md transition cursor-pointer ${
-                        !message.read ? 'border-iramarket-green-light/50 bg-iramarket-green-light/20' : 'border-gray-200'
+                        !conv.read ? 'border-iramarket-green-light/50 bg-iramarket-green-light/20' : 'border-gray-200'
                       }`}
-                      onClick={() => handleMarkMessageAsRead(message.id)}
+                      // Removed onClick={() => handleMarkMessageAsRead(conv.id)}
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-3">
-                          <div className="w-10 h-10 bg-gray-300 rounded-full"></div>
+                          <div className="w-10 h-10 bg-gray-300 rounded-full">
+                            {conv.buyer?.avatar_url && <img src={conv.buyer.avatar_url} alt={conv.buyer.full_name} className="w-full h-full rounded-full object-cover"/>}
+                          </div>
                           <div>
                             <div className="flex items-center space-x-2">
-                              <p className="font-semibold text-gray-900">{message.sender_name}</p>
-                              {!message.read && (
+                              <p className="font-semibold text-gray-900">{conv.buyer?.full_name || 'Acheteur inconnu'}</p>
+                              {!conv.read && (
                                 <span className="bg-iramarket-green text-white text-xs px-2 py-1 rounded-full">Nouveau</span>
                               )}
                             </div>
-                            <p className="text-sm text-gray-600">concernant : {message.product_title}</p>
-                            <p className="text-gray-700 mt-1">{message.message}</p>
+                            <p className="text-sm text-gray-600">concernant : {conv.product?.title || 'Produit inconnu'}</p>
+                            <p className="text-gray-700 mt-1">{conv.lastMessageContent}</p>
                           </div>
                         </div>
                         <div className="text-right">
                           <p className="text-xs text-gray-500">
-                            {new Date(message.timestamp).toLocaleDateString('fr-FR')}
+                            {new Date(conv.lastMessageTimestamp).toLocaleDateString('fr-FR')}
                           </p>
                           <Link
-                            href={`/chat/${message.sender_name}?product=${message.product_id}`}
+                            href={`/chat/${conv.id}`}
                             className="text-iramarket-green hover:text-iramarket-green-dark transition text-sm font-medium"
                             onClick={(e) => e.stopPropagation()}
                           >

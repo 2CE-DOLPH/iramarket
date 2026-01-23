@@ -74,38 +74,16 @@ function EditProductPage() {
 
   const fetchProduct = async () => {
     try {
-      // Simulation des données produit (à remplacer avec votre BDD)
-      const mockProducts = {
-        1: {
-          id: 1,
-          title: 'iPhone 13 Pro',
-          description: 'iPhone 13 Pro en excellent état, 128GB de stockage, couleur Graphite. Acheté il y a 8 mois, peu utilisé. Vendu avec boîte d\'origine, chargeur et écouteurs. Téléphone débloqué tous opérateurs, aucune rayure importante, batterie à 92% de sa capacité d\'origine.',
-          price: 750,
-          category: 'Électronique',
-          condition: 'Excellent état',
-          location: 'Paris, 75001',
-          images: ['/placeholder-phone.jpg', '/placeholder-phone2.jpg'],
-          seller_id: 'seller_1',
-          created_at: '2024-01-15'
-        },
-        2: {
-          id: 2,
-          title: 'MacBook Air M2',
-          description: 'MacBook Air 2022, 256GB SSD, 8GB RAM. Excellent état, utilisé principalement pour du travail bureautique. Vendu avec chargeur et boîte d\'origine.',
-          price: 950,
-          category: 'Électronique',
-          condition: 'Bon état',
-          location: 'Lyon, 69000',
-          images: ['/placeholder-laptop.jpg'],
-          seller_id: 'seller_2',
-          created_at: '2024-01-12'
-        }
-      };
+      const { data: productData, error: fetchError } = await supabase
+        .from('products')
+        .select('*')
+        .eq('id', productId)
+        .single();
 
-      // Simuler un délai de chargement
-      await new Promise(resolve => setTimeout(resolve, 500));
+      if (fetchError) {
+        throw fetchError;
+      }
       
-      const productData = mockProducts[productId];
       if (productData) {
         // Vérifier si l'utilisateur est le propriétaire
         if (user && productData.seller_id !== user.id) {
@@ -120,22 +98,24 @@ function EditProductPage() {
           price: productData.price.toString(),
           category: productData.category,
           condition: productData.condition,
-          location: productData.location,
+          location: productData.location || '', // Ensure location is not null
         });
         
         // Préparer les images existantes
-        const existingImages = productData.images.map((img, index) => ({
+        const existingImages = (productData.image_urls || []).map((img, index) => ({
           id: `existing_${index}`,
           preview: img,
           isExisting: true
         }));
         setUploadedImages(existingImages);
       } else {
-        setLoading(false);
+        // Product not found
+        setProduct(null);
       }
     } catch (error) {
       console.error('Erreur lors de la récupération du produit:', error);
-      setLoading(false);
+      setError('Impossible de charger le produit.');
+      setProduct(null); // Explicitly set to null if error occurs
     } finally {
       setLoading(false);
     }
@@ -209,20 +189,71 @@ function EditProductPage() {
     setSaving(true);
 
     try {
-      // Simulation de la mise à jour du produit
-      const updatedProduct = {
-        ...formData,
+      // 1. Delete removed images from Supabase Storage
+      for (const imageUrl of removedImages) {
+        const bucketName = 'product-images';
+        // Extract the file path from the full URL
+        const filePath = imageUrl.substring(imageUrl.indexOf(`${bucketName}/`) + bucketName.length + 1);
+        const { error: deleteError } = await supabase.storage
+          .from(bucketName)
+          .remove([filePath]);
+
+        if (deleteError) {
+          console.error(`Erreur lors de la suppression de l'image ${filePath}:`, deleteError);
+          // Decide if you want to throw an error or just log and continue
+        }
+      }
+
+      // 2. Upload new images to Supabase Storage and collect all image URLs
+      const newImageUrls = [];
+      // Collect existing images that were not marked for removal
+      const existingKeptImages = uploadedImages
+        .filter(img => img.isExisting && !removedImages.includes(img.preview))
+        .map(img => img.preview);
+      
+      newImageUrls.push(...existingKeptImages);
+
+      for (const image of uploadedImages) {
+        if (!image.isExisting) {
+          // New image to upload
+          const file = image.file;
+          const fileName = `${user.id}/${Date.now()}_${file.name}`;
+          
+          const { error: uploadError } = await supabase.storage
+            .from('product-images')
+            .upload(fileName, file);
+
+          if (uploadError) {
+            throw new Error(`Erreur lors du téléversement de l'image : ${uploadError.message}`);
+          }
+
+          const { data: { publicUrl } } = supabase.storage
+            .from('product-images')
+            .getPublicUrl(fileName);
+          
+          newImageUrls.push(publicUrl);
+        }
+      }
+
+      // 3. Update product data in the database
+      const updatedProductData = {
+        title: formData.title,
+        description: formData.description,
         price: parseFloat(formData.price),
-        id: productId,
-        images: uploadedImages.map(img => img.preview),
-        removed_images: removedImages,
-        updated_at: new Date().toISOString()
+        category: formData.category,
+        condition: formData.condition,
+        location: formData.location,
+        image_urls: newImageUrls, // Update with new and kept image URLs
       };
 
-      // Simuler un délai d'API
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      const { error: updateError } = await supabase
+        .from('products')
+        .update(updatedProductData)
+        .eq('id', productId);
 
-      console.log('Produit mis à jour:', updatedProduct);
+      if (updateError) {
+        throw new Error(`Erreur lors de la mise à jour du produit : ${updateError.message}`);
+      }
       
       setSuccess(true);
       

@@ -18,6 +18,8 @@ export default function SuggestionsPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState('');
   const [countdown, setCountdown] = useState(0);
+  const [canSubmit, setCanSubmit] = useState(true);
+  const [nextSubmissionTime, setNextSubmissionTime] = useState(null);
 
   useEffect(() => {
     setMounted(true);
@@ -44,8 +46,8 @@ export default function SuggestionsPage() {
       }, 1000);
       return () => clearTimeout(timer);
     } else if (countdown === 0 && submitMessage.includes('Merci')) {
-      // Rafraîchir la page quand le décompte atteint 0
-      window.location.reload();
+      // Rediriger vers l'accueil quand le décompte atteint 0
+      router.push('/');
     }
   }, [countdown, submitMessage]);
 
@@ -53,8 +55,65 @@ export default function SuggestionsPage() {
     try {
       const { data: { user } } = await supabase.auth.getUser();
       setUser(user);
+      
+      // Vérifier si l'utilisateur peut soumettre une suggestion
+      if (user) {
+        await checkCanSubmit(user.id);
+      }
     } catch (error) {
       console.error('Erreur lors de la vérification de l\'utilisateur:', error);
+    }
+  };
+
+  const checkCanSubmit = async (userId) => {
+    try {
+      // Vérifier d'abord dans le localStorage
+      const lastSubmission = localStorage.getItem(`lastSuggestion_${userId}`);
+      if (lastSubmission) {
+        const lastTime = new Date(lastSubmission);
+        const now = new Date();
+        const timeDiff = now - lastTime;
+        const hoursDiff = timeDiff / (1000 * 60 * 60);
+        
+        if (hoursDiff < 24) {
+          setCanSubmit(false);
+          const nextTime = new Date(lastTime.getTime() + 24 * 60 * 60 * 1000);
+          setNextSubmissionTime(nextTime);
+          return;
+        }
+      }
+      
+      // Vérifier dans la base de données
+      const { data, error } = await supabase
+        .from('suggestions')
+        .select('created_at')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false })
+        .limit(1);
+
+      if (error) throw error;
+
+      if (data && data.length > 0) {
+        const lastSubmission = new Date(data[0].created_at);
+        const now = new Date();
+        const timeDiff = now - lastSubmission;
+        const hoursDiff = timeDiff / (1000 * 60 * 60);
+        
+        if (hoursDiff < 24) {
+          setCanSubmit(false);
+          const nextTime = new Date(lastSubmission.getTime() + 24 * 60 * 60 * 1000);
+          setNextSubmissionTime(nextTime);
+          localStorage.setItem(`lastSuggestion_${userId}`, lastSubmission.toISOString());
+        } else {
+          setCanSubmit(true);
+          localStorage.removeItem(`lastSuggestion_${userId}`);
+        }
+      } else {
+        setCanSubmit(true);
+      }
+    } catch (error) {
+      console.error('Erreur lors de la vérification de soumission:', error);
+      setCanSubmit(true); // En cas d'erreur, autoriser la soumission
     }
   };
 
@@ -73,6 +132,12 @@ export default function SuggestionsPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    // Vérifier si l'utilisateur peut soumettre
+    if (!canSubmit) {
+      setSubmitMessage('Vous devez attendre 24 heures avant de pouvoir soumettre une nouvelle suggestion.');
+      return;
+    }
     
     // Vérifier si l'utilisateur est connecté
     if (!user) {
@@ -95,6 +160,7 @@ export default function SuggestionsPage() {
             user_name: user.user_metadata?.full_name || user.email,
             subject: formData.subject,
             message: formData.message,
+            created_at: new Date().toISOString()
           }
         ]);
 
@@ -102,14 +168,23 @@ export default function SuggestionsPage() {
         throw error;
       }
 
+      // Enregistrer la soumission dans le localStorage
+      localStorage.setItem(`lastSuggestion_${user.id}`, new Date().toISOString());
+      
       setSubmitMessage('Merci pour votre suggestion ! Nous apprécions votre feedback et nous l\'examinerons attentivement.');
       setFormData({ subject: '', message: '' });
       setShowForm(false);
+      setCanSubmit(false);
+      
+      // Calculer la prochaine date de soumission
+      const nextTime = new Date(Date.now() + 24 * 60 * 60 * 1000);
+      setNextSubmissionTime(nextTime);
+      
       // Nettoyer le localStorage après soumission réussie
       localStorage.removeItem('suggestionFormData');
       
-      // Démarrer le décompte de 8 secondes avant rafraîchissement
-      setCountdown(8);
+      // Démarrer le décompte de 5 secondes avant redirection vers l'accueil
+      setCountdown(5);
     } catch (error) {
       console.error('Erreur lors de l\'envoi de la suggestion:', error);
       setSubmitMessage(`Une erreur est survenue lors de l'envoi: ${error.message}`);
@@ -158,11 +233,41 @@ export default function SuggestionsPage() {
               ou simplement nous faire part de votre expérience, votre avis est précieux.
             </p>
             
+            {!canSubmit && user && (
+              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+                <div className="flex items-center mb-2">
+                  <svg className="w-5 h-5 text-yellow-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span className="font-semibold text-yellow-800">Limite de soumission atteinte</span>
+                </div>
+                <p className="text-yellow-700 text-sm mb-2">
+                  Vous avez déjà soumis une suggestion récemment. Pour garantir la qualité de notre traitement, 
+                  vous devez attendre 24 heures avant de pouvoir en soumettre une nouvelle.
+                </p>
+                {nextSubmissionTime && (
+                  <p className="text-yellow-600 text-xs">
+                    Prochaine soumission possible : {nextSubmissionTime.toLocaleString('fr-FR', {
+                      day: 'numeric',
+                      month: 'long',
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    })}
+                  </p>
+                )}
+              </div>
+            )}
+            
             <button
               onClick={handleShowForm}
-              className="bg-emerald-500 text-white px-8 py-3 rounded-lg font-semibold hover:bg-emerald-600 transition text-lg"
+              disabled={!canSubmit && user}
+              className={`px-8 py-3 rounded-lg font-semibold transition text-lg ${
+                !canSubmit && user 
+                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed' 
+                  : 'bg-emerald-500 text-white hover:bg-emerald-600'
+              }`}
             >
-              Envoyer une suggestion
+              {(!canSubmit && user) ? 'Indisponible (24h)' : 'Envoyer une suggestion'}
             </button>
           </div>
 
@@ -195,7 +300,7 @@ export default function SuggestionsPage() {
                     value={formData.subject}
                     onChange={handleInputChange}
                     required
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none text-gray-900"
                     placeholder="Ex: Amélioration de la recherche, nouvelle fonctionnalité..."
                   />
                 </div>
@@ -211,7 +316,7 @@ export default function SuggestionsPage() {
                     onChange={handleInputChange}
                     required
                     rows={6}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none resize-none"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none resize-none text-gray-900"
                     placeholder="Décrivez votre suggestion en détail..."
                   />
                 </div>
@@ -262,7 +367,7 @@ export default function SuggestionsPage() {
                 {countdown > 0 && (
                   <div className="text-center">
                     <div className="text-2xl font-bold text-green-600">{countdown}</div>
-                    <p className="text-xs text-gray-600">rafraîchissement automatique</p>
+                    <p className="text-xs text-gray-600">redirection vers l'accueil</p>
                   </div>
                 )}
               </div>

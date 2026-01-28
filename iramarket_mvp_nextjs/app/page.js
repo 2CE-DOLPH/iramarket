@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabaseClient';
 import Header from '@/components/Header';
+import Footer from '@/components/Footer';
 import Link from 'next/link';
 
 export default function HomePage() {
@@ -92,64 +93,6 @@ export default function HomePage() {
                   Vendre un produit
                 </Link>
               )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Features Section */}
-      <section className="py-16 bg-white">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">
-              Pourquoi choisir Iramarket ?
-            </h2>
-            <p className="text-lg text-gray-600">
-              Une plateforme simple, sécurisée et efficace pour vos transactions
-            </p>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="text-center">
-              <div className="w-16 h-16 bg-iramarket-green-light/30 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg className="w-8 h-8 text-iramarket-green-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                </svg>
-              </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                Sécurisé
-              </h3>
-              <p className="text-gray-600">
-                Transactions protégées et vérification des utilisateurs pour une expérience en toute sécurité
-              </p>
-            </div>
-            
-            <div className="text-center">
-              <div className="w-16 h-16 bg-iramarket-green-light/30 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg className="w-8 h-8 text-iramarket-green-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-              </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                Rapide
-              </h3>
-              <p className="text-gray-600">
-                Interface intuitive et processus simplifié pour acheter et vendre en quelques clics
-              </p>
-            </div>
-            
-            <div className="text-center">
-              <div className="w-16 h-16 bg-iramarket-green-light/30 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg className="w-8 h-8 text-iramarket-green-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                Gratuit
-              </h3>
-              <p className="text-gray-600">
-                Pas de frais d'inscription ni de commissions cachées sur vos ventes
-              </p>
             </div>
           </div>
         </div>
@@ -250,6 +193,64 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Features Section */}
+      <section className="py-16 bg-white">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">
+              Pourquoi choisir Iramarket ?
+            </h2>
+            <p className="text-lg text-gray-600">
+              Une plateforme simple, sécurisée et efficace pour vos transactions
+            </p>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="text-center">
+              <div className="w-16 h-16 bg-iramarket-green-light/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg className="w-8 h-8 text-iramarket-green-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+              </div>
+              <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                Sécurisé
+              </h3>
+              <p className="text-gray-600">
+                Transactions protégées et vérification des utilisateurs pour une expérience en toute sécurité
+              </p>
+            </div>
+            
+            <div className="text-center">
+              <div className="w-16 h-16 bg-iramarket-green-light/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg className="w-8 h-8 text-iramarket-green-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+              </div>
+              <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                Rapide
+              </h3>
+              <p className="text-gray-600">
+                Interface intuitive et processus simplifié pour acheter et vendre en quelques clics
+              </p>
+            </div>
+            
+            <div className="text-center">
+              <div className="w-16 h-16 bg-iramarket-green-light/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg className="w-8 h-8 text-iramarket-green-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <h3 className="text-xl font-semibold text-gray-900 mb-2">
+                Gratuit
+              </h3>
+              <p className="text-gray-600">
+                Pas de frais d'inscription ni de commissions cachées sur vos ventes
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* CTA Section */}
       <section className="bg-iramarket-green-dark text-white py-16">
         <div className="max-w-4xl mx-auto px-4 text-center">
@@ -285,59 +286,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-gray-900 text-white py-12">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-            <div>
-              <h3 className="text-xl font-bold mb-4 text-iramarket-green-light">Iramarket</h3>
-              <p className="text-gray-400">
-                La marketplace de confiance pour vos achats et ventes en toute sécurité.
-              </p>
-            </div>
-            
-            <div>
-              <h4 className="font-semibold mb-4">Navigation</h4>
-              <ul className="space-y-2">
-                <li><Link href="/products" className="text-gray-400 hover:text-white transition">Catalogue</Link></li>
-                <li><Link href="/suggestions" className="text-gray-400 hover:text-white transition">Suggestions</Link></li>
-                <li><Link href="/sell/new" className="text-gray-400 hover:text-white transition">Vendre</Link></li>
-                <li><Link href="/dashboard" className="text-gray-400 hover:text-white transition">Tableau de bord</Link></li>
-              </ul>
-            </div>
-            
-            <div>
-              <h4 className="font-semibold mb-4">Compte</h4>
-              <ul className="space-y-2">
-                {!user ? (
-                  <>
-                    <li><Link href="/auth/login" className="text-gray-400 hover:text-white transition">Connexion</Link></li>
-                    <li><Link href="/auth/signup" className="text-gray-400 hover:text-white transition">Inscription</Link></li>
-                  </>
-                ) : (
-                  <>
-                    <li><Link href="/profile" className="text-gray-400 hover:text-white transition">Mon profil</Link></li>
-                    <li><Link href="/dashboard" className="text-gray-400 hover:text-white transition">Mes annonces</Link></li>
-                  </>
-                )}
-              </ul>
-            </div>
-            
-            <div>
-              <h4 className="font-semibold mb-4">À propos</h4>
-              <ul className="space-y-2">
-                <li><a href="#" className="text-gray-400 hover:text-white transition">Comment ça marche</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white transition">Sécurité</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white transition">Contact</a></li>
-              </ul>
-            </div>
-          </div>
-          
-          <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
-            <p>&copy; 2024 Iramarket. Tous droits réservés.</p>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

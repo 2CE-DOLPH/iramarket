@@ -195,7 +195,7 @@ export default function SuggestionsPage() {
                     value={formData.subject}
                     onChange={handleInputChange}
                     required
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none text-gray-900"
                     placeholder="Ex: Amélioration de la recherche, nouvelle fonctionnalité..."
                   />
                 </div>
@@ -211,7 +211,7 @@ export default function SuggestionsPage() {
                     onChange={handleInputChange}
                     required
                     rows={6}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none resize-none"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none resize-none text-gray-900"
                     placeholder="Décrivez votre suggestion en détail..."
                   />
                 </div>

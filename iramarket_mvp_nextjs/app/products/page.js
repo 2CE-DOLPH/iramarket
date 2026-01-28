@@ -33,89 +33,15 @@ export default function ProductsPage() {
 
   const fetchProducts = async () => {
     try {
-      // Simulation de données produits (à remplacer avec votre BDD)
-      const mockProducts = [
-        {
-          id: 1,
-          title: 'iPhone 13 Pro',
-          description: 'iPhone en excellent état, 128GB, couleur Graphite',
-          price: 750,
-          category: 'Électronique',
-          images: ['/placeholder-phone.jpg'],
-          seller: {
-            name: 'Jean Dupont',
-            avatar: '/placeholder-avatar.jpg'
-          },
-          created_at: '2024-01-15'
-        },
-        {
-          id: 2,
-          title: 'Sac à main Louis Vuitton',
-          description: 'Sac authentique, peu utilisé, avec certificat',
-          price: 1200,
-          category: 'Mode',
-          images: ['/placeholder-bag.jpg'],
-          seller: {
-            name: 'Marie Martin',
-            avatar: '/placeholder-avatar.jpg'
-          },
-          created_at: '2024-01-14'
-        },
-        {
-          id: 3,
-          title: 'PlayStation 5',
-          description: 'PS5 avec 2 manettes, jeux inclus',
-          price: 550,
-          category: 'Gaming',
-          images: ['/placeholder-ps5.jpg'],
-          seller: {
-            name: 'Thomas Bernard',
-            avatar: '/placeholder-avatar.jpg'
-          },
-          created_at: '2024-01-13'
-        },
-        {
-          id: 4,
-          title: 'MacBook Air M2',
-          description: 'MacBook Air 2022, 256GB SSD, 8GB RAM',
-          price: 950,
-          category: 'Électronique',
-          images: ['/placeholder-laptop.jpg'],
-          seller: {
-            name: 'Sophie Petit',
-            avatar: '/placeholder-avatar.jpg'
-          },
-          created_at: '2024-01-12'
-        },
-        {
-          id: 5,
-          title: 'Montre Rolex Submariner',
-          description: 'Montre de luxe, avec boîte et papiers',
-          price: 8500,
-          category: 'Luxe',
-          images: ['/placeholder-watch.jpg'],
-          seller: {
-            name: 'Pierre Dubois',
-            avatar: '/placeholder-avatar.jpg'
-          },
-          created_at: '2024-01-11'
-        },
-        {
-          id: 6,
-          title: 'Vélo électrique Trek',
-          description: 'Vélo électrique, 50km autonomie, excellent état',
-          price: 1200,
-          category: 'Sport',
-          images: ['/placeholder-bike.jpg'],
-          seller: {
-            name: 'Lucas Moreau',
-            avatar: '/placeholder-avatar.jpg'
-          },
-          created_at: '2024-01-10'
-        }
-      ];
-      
-      setProducts(mockProducts);
+      const { data, error } = await supabase
+        .from('products')
+        .select('*, profiles(full_name, avatar_url)')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        throw error;
+      }
+      setProducts(data || []);
     } catch (error) {
       console.error('Erreur lors de la récupération des produits:', error);
     } finally {
@@ -125,12 +51,12 @@ export default function ProductsPage() {
 
   const filteredProducts = products.filter(product => {
     const matchesSearch = product.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         product.description.toLowerCase().includes(searchTerm.toLowerCase());
+                         (product.description && product.description.toLowerCase().includes(searchTerm.toLowerCase()));
     const matchesCategory = selectedCategory === 'all' || product.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
 
-  const categories = ['all', 'Électronique', 'Mode', 'Gaming', 'Luxe', 'Sport'];
+  const categories = ['all', 'Électronique', 'Mode', 'Maison & Jardin', 'Sport & Loisirs', 'Véhicules', 'Immobilier', 'Animaux', 'Autre'];
 
   const handleMessageClick = (productId) => {
     if (!user) {
@@ -170,7 +96,7 @@ export default function ProductsPage() {
                 placeholder="Rechercher un produit..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-iramarket-green focus:border-iramarket-green outline-none"
               />
             </div>
             
@@ -179,7 +105,7 @@ export default function ProductsPage() {
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 outline-none"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-iramarket-green focus:border-iramarket-green outline-none"
               >
                 {categories.map(category => (
                   <option key={category} value={category}>
@@ -215,11 +141,17 @@ export default function ProductsPage() {
                 {/* Image du produit */}
                 <div className="relative">
                   <div className="h-48 bg-gray-200 rounded-t-lg flex items-center justify-center">
-                    <span className="text-gray-400">Image</span>
+                     {product.image_urls && product.image_urls.length > 0 ? (
+                        <img src={product.image_urls[0]} alt={product.title} className="h-full w-full object-cover rounded-t-lg" />
+                      ) : (
+                        <span className="text-gray-400">Pas d'image</span>
+                      )}
                   </div>
-                  <span className="absolute top-2 left-2 bg-emerald-500 text-white px-2 py-1 rounded text-xs">
-                    {product.category}
-                  </span>
+                  {product.category && (
+                    <span className="absolute top-2 left-2 bg-iramarket-green text-white px-2 py-1 rounded text-xs">
+                      {product.category}
+                    </span>
+                  )}
                 </div>
                 
                 {/* Informations du produit */}
@@ -228,27 +160,27 @@ export default function ProductsPage() {
                   <p className="text-gray-600 text-sm mb-3 line-clamp-2">{product.description}</p>
                   
                   {/* Prix */}
-                  <div className="text-2xl font-bold text-emerald-500 mb-3">
+                  <div className="text-2xl font-bold text-iramarket-green mb-3">
                     {product.price.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' })}
                   </div>
                   
                   {/* Vendeur */}
                   <div className="flex items-center mb-4">
                     <div className="w-8 h-8 bg-gray-300 rounded-full mr-2"></div>
-                    <span className="text-sm text-gray-600">{product.seller.name}</span>
+                    <span className="text-sm text-gray-600">{product.profiles?.full_name || 'Vendeur inconnu'}</span>
                   </div>
                   
                   {/* Actions */}
                   <div className="flex gap-2">
                     <Link
                       href={`/products/${product.id}`}
-                      className="flex-1 bg-emerald-500 text-white py-2 px-4 rounded-lg text-center hover:bg-emerald-600 transition"
+                      className="flex-1 bg-iramarket-green text-white py-2 px-4 rounded-lg text-center hover:bg-iramarket-green-dark transition"
                     >
                       Voir détails
                     </Link>
                     <button
                       onClick={() => handleMessageClick(product.id)}
-                      className="flex-1 border border-emerald-500 text-emerald-500 py-2 px-4 rounded-lg hover:bg-emerald-50 transition"
+                      className="flex-1 border border-iramarket-green text-iramarket-green py-2 px-4 rounded-lg hover:bg-iramarket-green-light/20 transition"
                     >
                       Contacter
                     </button>

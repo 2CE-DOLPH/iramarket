@@ -87,7 +87,7 @@ export default function ChatPage() {
       setMessages(initialMessages || []);
 
     } catch (error) {
-      console.error('Erreur lors de la récupération de la conversation:', error);
+      console.error('Erreur lors de la récupération de la conversation:', JSON.stringify(error, null, 2));
     } finally {
       setLoading(false);
     }
@@ -163,7 +163,7 @@ export default function ChatPage() {
       .single();
 
     if (error) {
-      console.error("Erreur lors de l'envoi du message:", error);
+      console.error("Erreur lors de l'envoi du message:", JSON.stringify(error, null, 2));
     } else if (newMessageRecord) {
       // Add the new message to the local state for an instant UI update for the sender.
       // The real-time subscription will handle updates for the other user.

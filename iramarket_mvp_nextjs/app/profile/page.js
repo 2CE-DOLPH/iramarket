@@ -211,6 +211,7 @@ export default function ProfilePage() {
                  <li><Link href="/dashboard" className="flex items-center space-x-3 text-gray-700 hover:text-iramarket-green transition">Tableau de bord</Link></li>
                  <li><Link href="/sell/new" className="flex items-center space-x-3 text-gray-700 hover:text-iramarket-green transition">Vendre un produit</Link></li>
                  <li><Link href="/products" className="flex items-center space-x-3 text-gray-700 hover:text-iramarket-green transition">Catalogue</Link></li>
+                 <li><Link href="/favorites" className="flex items-center space-x-3 text-gray-700 hover:text-iramarket-green transition">Mes favoris</Link></li>
               </ul>
             </div>
           </div>

@@ -99,6 +99,9 @@ export default function Header() {
                       <Link href="/dashboard" className="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors">
                         Tableau de bord
                       </Link>
+                      <Link href="/favorites" className="block px-4 py-2 text-gray-700 hover:bg-gray-100 transition-colors">
+                        Mes favoris
+                      </Link>
                       <button 
                         onClick={async () => {
                           await supabase.auth.signOut();
@@ -218,6 +221,13 @@ export default function Header() {
                       onClick={() => setIsMenuOpen(false)}
                     >
                       Tableau de bord
+                    </Link>
+                    <Link 
+                      href="/favorites" 
+                      className="text-gray-700 hover:text-emerald-500 transition-colors text-main font-normal"
+                      onClick={() => setIsMenuOpen(false)}
+                    >
+                      Mes favoris
                     </Link>
                     <button 
                       onClick={async () => {

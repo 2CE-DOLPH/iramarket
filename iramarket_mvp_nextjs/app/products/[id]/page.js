@@ -16,6 +16,8 @@ export default function ProductDetailPage() {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState(null);
   const [isOwner, setIsOwner] = useState(false);
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [isTogglingFavorite, setIsTogglingFavorite] = useState(false);
 
   const fetchProduct = useCallback(async (currentUser) => {
     setLoading(true);
@@ -46,19 +48,76 @@ export default function ProductDetailPage() {
 
   useEffect(() => {
     setMounted(true);
-    const checkUserAndFetchProduct = async () => {
+    const checkUserAndFetchData = async () => {
+      let currentUser = null;
       try {
-        const { data: { user: currentUser } } = await supabase.auth.getUser();
-        setUser(currentUser);
-        await fetchProduct(currentUser);
+        const { data: { user } } = await supabase.auth.getUser();
+        setUser(user);
+        currentUser = user;
       } catch (error) {
         console.error("Erreur lors de la vérification de l'utilisateur:", error);
-        await fetchProduct(null); // Fetch product data even if user is not logged in
+      }
+      
+      await fetchProduct(currentUser);
+
+      // Check if the product is a favorite
+      if (currentUser && productId) {
+        const { data, error } = await supabase
+          .from('favorites')
+          .select('id')
+          .eq('user_id', currentUser.id)
+          .eq('product_id', productId)
+          .single();
+        
+        if (error && error.code !== 'PGRST116') { // PGRST116: 'No rows found'
+          console.error("Erreur lors de la vérification des favoris:", error);
+        }
+        
+        setIsFavorite(!!data);
       }
     };
-    checkUserAndFetchProduct();
-  }, [fetchProduct]);
+    checkUserAndFetchData();
+  }, [fetchProduct, productId]);
 
+
+  const handleToggleFavorite = async () => {
+    if (!user) {
+      router.push(`/auth/login?redirect=/products/${productId}`);
+      return;
+    }
+
+    setIsTogglingFavorite(true);
+
+    if (isFavorite) {
+      // Remove from favorites
+      const { error } = await supabase
+        .from('favorites')
+        .delete()
+        .eq('user_id', user.id)
+        .eq('product_id', productId);
+      
+      if (error) {
+        console.error("Erreur lors de la suppression du favori:", error);
+        alert("Impossible de retirer le produit des favoris.");
+      } else {
+        setIsFavorite(false);
+      }
+    } else {
+      // Add to favorites
+      const { error } = await supabase
+        .from('favorites')
+        .insert({ user_id: user.id, product_id: productId });
+
+      if (error) {
+        console.error("Erreur lors de l'ajout aux favoris:", error);
+        alert("Impossible d'ajouter le produit aux favoris.");
+      } else {
+        setIsFavorite(true);
+      }
+    }
+
+    setIsTogglingFavorite(false);
+  };
 
   const handleContactSeller = () => {
     if (!user) {
@@ -224,8 +283,19 @@ export default function ProductDetailPage() {
                   >
                     Contacter le vendeur
                   </button>
-                  <button className="w-full border border-gray-300 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-100 transition">
-                    Ajouter aux favoris
+                  <button 
+                    onClick={handleToggleFavorite}
+                    disabled={isTogglingFavorite}
+                    className="w-full border border-gray-300 text-gray-700 py-3 rounded-lg font-semibold hover:bg-gray-100 transition flex items-center justify-center gap-2 disabled:opacity-50"
+                  >
+                    <svg className={`w-5 h-5 ${isFavorite ? 'text-red-500' : 'text-gray-400'}`} fill={isFavorite ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.636l1.318-1.318a4.5 4.5 0 016.364 6.364L12 20.364l-7.682-7.682a4.5 4.5 0 010-6.364z"></path>
+                    </svg>
+                    {isTogglingFavorite 
+                      ? 'Chargement...' 
+                      : isFavorite 
+                        ? 'Retirer des favoris' 
+                        : 'Ajouter aux favoris'}
                   </button>
                 </>
               )}

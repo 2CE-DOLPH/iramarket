@@ -66,8 +66,13 @@ export default function ProfilePage() {
   };
 
   const getUserDisplayName = () => {
-    if (user?.full_name) {
-      return user.full_name;
+    const fullName = (`${user?.first_name || ''} ${user?.last_name || ''}`).trim();
+    if (fullName) {
+      return fullName;
+    }
+    const metadataName = user?.user_metadata?.full_name;
+    if (metadataName) {
+      return metadataName;
     }
     if (user?.email) {
       return user.email.split('@')[0];
@@ -166,7 +171,7 @@ export default function ProfilePage() {
                     <div>
                       <label className="block text-sm font-medium text-gray-500 mb-1">Nom complet</label>
                       <p className="text-gray-900">
-                        {user.full_name || 'Non renseigné'}
+                        {(`${user.first_name || ''} ${user.last_name || ''}`).trim() || 'Non renseigné'}
                       </p>
                     </div>
                     <div>

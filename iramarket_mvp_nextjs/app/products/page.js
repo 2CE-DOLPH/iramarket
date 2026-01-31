@@ -35,7 +35,7 @@ export default function ProductsPage() {
     try {
       const { data, error } = await supabase
         .from('products')
-        .select('*, profiles(full_name, avatar_url)')
+        .select('*, profiles(first_name, last_name, avatar_url)')
         .order('created_at', { ascending: false });
 
       if (error) {
@@ -167,7 +167,7 @@ export default function ProductsPage() {
                   {/* Vendeur */}
                   <div className="flex items-center mb-4">
                     <div className="w-8 h-8 bg-gray-300 rounded-full mr-2"></div>
-                    <span className="text-sm text-gray-600">{product.profiles?.full_name || 'Vendeur inconnu'}</span>
+                    <span className="text-sm text-gray-600">{product.profiles ? (`${product.profiles.first_name || ''} ${product.profiles.last_name || ''}`).trim() || 'Vendeur inconnu' : 'Vendeur inconnu'}</span>
                   </div>
                   
                   {/* Actions */}

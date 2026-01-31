@@ -24,7 +24,7 @@ export default function ProductDetailPage() {
     try {
       const { data: productData, error } = await supabase
         .from('products')
-        .select('*, profiles(*)')
+        .select('*, profiles(first_name, last_name, avatar_url, created_at)')
         .eq('id', productId)
         .single();
 
@@ -307,10 +307,10 @@ export default function ProductDetailPage() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-3">
                     <div className="w-12 h-12 bg-gray-300 rounded-full">
-                      {product.profiles.avatar_url && <img src={product.profiles.avatar_url} alt={product.profiles.full_name} className="w-full h-full rounded-full object-cover"/>}
+                      {product.profiles.avatar_url && <img src={product.profiles.avatar_url} alt={(`${product.profiles.first_name || ''} ${product.profiles.last_name || ''}`).trim()} className="w-full h-full rounded-full object-cover"/>}
                     </div>
                     <div>
-                      <div className="font-semibold text-gray-900">{product.profiles.full_name || 'Vendeur'}</div>
+                      <div className="font-semibold text-gray-900">{(`${product.profiles.first_name || ''} ${product.profiles.last_name || ''}`).trim() || 'Vendeur'}</div>
                       <div className="text-sm text-gray-600">
                         Membre depuis le {new Date(product.profiles.created_at).toLocaleDateString('fr-FR')}
                       </div>

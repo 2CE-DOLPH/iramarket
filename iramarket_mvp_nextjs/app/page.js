@@ -33,7 +33,7 @@ export default function HomePage() {
     try {
       const { data, error } = await supabase
         .from('products')
-        .select('*, profiles(full_name, avatar_url)')
+        .select('*, profiles(first_name, last_name, avatar_url)')
         .order('created_at', { ascending: false })
         .limit(6);
 
@@ -172,10 +172,9 @@ export default function HomePage() {
                         <div className="w-6 h-6 bg-gray-300 rounded-full mr-2">
                           {/* Placeholder for avatar */}
                         </div>
-                        <span className="text-sm text-gray-600">
-                          {product.profiles?.full_name || 'Vendeur inconnu'}
-                        </span>
-                      </div>
+                                              <span className="text-sm text-gray-600">
+                                                  {product.profiles ? (`${product.profiles.first_name || ''} ${product.profiles.last_name || ''}`).trim() || 'Vendeur inconnu' : 'Vendeur inconnu'}
+                                              </span>                      </div>
                     </div>
                     
                     {/* Actions */}
@@ -328,9 +327,10 @@ export default function HomePage() {
             <div>
               <h4 className="font-semibold mb-4">À propos</h4>
               <ul className="space-y-2">
-                <li><a href="#" className="text-gray-400 hover:text-white transition">Comment ça marche</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white transition">Sécurité</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white transition">Contact</a></li>
+                <li><Link href="/how-it-works" className="text-gray-400 hover:text-white transition">Comment ça marche</Link></li>
+                <li><Link href="/security" className="text-gray-400 hover:text-white transition">Sécurité</Link></li>
+                <li><Link href="/contact" className="text-gray-400 hover:text-white transition">Contact</Link></li>
+                <li><Link href="/about" className="text-gray-400 hover:text-white transition">À propos</Link></li>
               </ul>
             </div>
           </div>

@@ -57,7 +57,7 @@ function DashboardPage() {
           id,
           created_at,
           product:products(id, title, image_urls),
-          buyer:profiles!conversations_buyer_id_fkey(id, full_name, avatar_url)
+          buyer:profiles!conversations_buyer_id_fkey(id, first_name, last_name, avatar_url)
         `)
         .eq('seller_id', currentUser.id)
         .order('created_at', { ascending: false });
@@ -284,11 +284,11 @@ function DashboardPage() {
                       <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-3">
                           <div className="w-10 h-10 bg-gray-300 rounded-full">
-                            {conv.buyer?.avatar_url && <img src={conv.buyer.avatar_url} alt={conv.buyer.full_name} className="w-full h-full rounded-full object-cover"/>}
+                            {conv.buyer?.avatar_url && <img src={conv.buyer.avatar_url} alt={(`${conv.buyer.first_name || ''} ${conv.buyer.last_name || ''}`).trim()} className="w-full h-full rounded-full object-cover"/>}
                           </div>
                           <div>
                             <div className="flex items-center space-x-2">
-                              <p className="font-semibold text-gray-900">{conv.buyer?.full_name || 'Acheteur inconnu'}</p>
+                              <p className="font-semibold text-gray-900">{(`${conv.buyer.first_name || ''} ${conv.buyer.last_name || ''}`).trim() || 'Acheteur inconnu'}</p>
                               {!conv.read && (
                                 <span className="bg-iramarket-green text-white text-xs px-2 py-1 rounded-full">Nouveau</span>
                               )}

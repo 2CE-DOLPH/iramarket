@@ -27,7 +27,7 @@ export default function FavoritesPage() {
         // Fetch favorite products
         const { data, error } = await supabase
           .from('favorites')
-          .select('products(*, profiles(full_name, avatar_url))')
+          .select('products(*, profiles(first_name, last_name, avatar_url))')
           .eq('user_id', currentUser.id)
           .order('created_at', { ascending: false });
 
@@ -119,9 +119,9 @@ export default function FavoritesPage() {
                   
                   <div className="flex items-center mb-4">
                     <div className="w-8 h-8 bg-gray-300 rounded-full mr-2">
-                      {product.profiles?.avatar_url && <img src={product.profiles.avatar_url} alt={product.profiles.full_name} className="w-full h-full rounded-full object-cover"/>}
+                      {product.profiles?.avatar_url && <img src={product.profiles.avatar_url} alt={(`${product.profiles.first_name || ''} ${product.profiles.last_name || ''}`).trim()} className="w-full h-full rounded-full object-cover"/>}
                     </div>
-                    <span className="text-sm text-gray-600">{product.profiles?.full_name || 'Vendeur inconnu'}</span>
+                    <span className="text-sm text-gray-600">{(`${product.profiles.first_name || ''} ${product.profiles.last_name || ''}`).trim() || 'Vendeur inconnu'}</span>
                   </div>
                   
                   <Link

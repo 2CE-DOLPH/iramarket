@@ -58,8 +58,8 @@ export default function ChatPage() {
         .select(`
           *,
           product:products(*),
-          buyer:profiles!conversations_buyer_id_fkey(id, full_name, avatar_url),
-          seller:profiles!conversations_seller_id_fkey(id, full_name, avatar_url)
+          buyer:profiles!conversations_buyer_id_fkey(id, first_name, last_name, avatar_url),
+          seller:profiles!conversations_seller_id_fkey(id, first_name, last_name, avatar_url)
         `)
         .eq('id', conversationId)
         .single();
@@ -213,10 +213,10 @@ export default function ChatPage() {
           <div className="flex items-center justify-between p-4 border-b">
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 bg-gray-300 rounded-full">
-                {otherUser.avatar_url && <img src={otherUser.avatar_url} alt={otherUser.full_name} className="w-full h-full rounded-full object-cover"/>}
+                {otherUser.avatar_url && <img src={otherUser.avatar_url} alt={(`${otherUser.first_name || ''} ${otherUser.last_name || ''}`).trim()} className="w-full h-full rounded-full object-cover"/>}
               </div>
               <div>
-                <h2 className="font-semibold text-gray-900">{otherUser.full_name}</h2>
+                <h2 className="font-semibold text-gray-900">{(`${otherUser.first_name || ''} ${otherUser.last_name || ''}`).trim()}</h2>
                 {conversation.product && (
                   <p className="text-sm text-gray-600">concernant : {conversation.product.title}</p>
                 )}

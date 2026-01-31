@@ -32,15 +32,49 @@ export function AuthProvider({ children }) {
           .eq('id', authUser.id)
           .single();
 
-        if (error) {
-          console.error("Erreur lors de la récupération du profil:", error);
-          setUser(authUser); // Retombe sur l'utilisateur de base si le profil n'est pas trouvé
-        } else {
-          // Fusionne l'utilisateur de l'authentification et les données du profil
+        // Gère l'erreur où aucune ligne n'est retournée, ce qui est attendu si le profil est nouveau.
+        if (error && error.code !== 'PGRST116') {
+          console.error("Erreur inattendue lors de la récupération du profil:", error);
+          setUser(authUser); // Fallback de sécurité
+          return;
+        }
+        
+        if (profile) {
+          // Le profil existe, on fusionne les données et on met à jour l'état.
           setUser({ ...authUser, ...profile });
+        } else {
+          // Le profil n'existe pas, nous allons le créer.
+          console.log("Profil non trouvé, tentative de création...");
+
+          const newProfileData = {
+            id: authUser.id,
+            first_name: authUser.user_metadata?.first_name || null,
+            last_name: authUser.user_metadata?.last_name || null,
+          };
+
+          // Si le prénom/nom ne sont pas là, mais qu'un nom complet l'est (cas OAuth)
+          if (!newProfileData.first_name && authUser.user_metadata?.full_name) {
+              const nameParts = authUser.user_metadata.full_name.split(' ');
+              newProfileData.first_name = nameParts[0];
+              newProfileData.last_name = nameParts.slice(1).join(' ') || null;
+          }
+
+          const { data: newProfile, error: insertError } = await supabase
+            .from('profiles')
+            .insert(newProfileData)
+            .select()
+            .single();
+
+          if (insertError) {
+            console.error("Erreur lors de la création du profil:", insertError);
+            setUser(authUser); // En cas d'échec de l'insertion, on retombe sur l'utilisateur de base.
+          } else {
+            console.log("Profil créé avec succès:", newProfile);
+            setUser({ ...authUser, ...newProfile }); // On met à jour avec le profil fraîchement créé.
+          }
         }
       } catch (e) {
-          console.error("Erreur catchée lors de la récupération du profil:", e);
+          console.error("Erreur globale catchée lors de la récupération/création du profil:", e);
           setUser(authUser);
       } finally {
         setLoading(false);

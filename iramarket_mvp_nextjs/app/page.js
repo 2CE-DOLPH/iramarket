@@ -327,9 +327,10 @@ export default function HomePage() {
             <div>
               <h4 className="font-semibold mb-4">À propos</h4>
               <ul className="space-y-2">
-                <li><a href="#" className="text-gray-400 hover:text-white transition">Comment ça marche</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white transition">Sécurité</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white transition">Contact</a></li>
+                <li><Link href="/how-it-works" className="text-gray-400 hover:text-white transition">Comment ça marche</Link></li>
+                <li><Link href="/security" className="text-gray-400 hover:text-white transition">Sécurité</Link></li>
+                <li><Link href="/contact" className="text-gray-400 hover:text-white transition">Contact</Link></li>
+                <li><Link href="/about" className="text-gray-400 hover:text-white transition">À propos</Link></li>
               </ul>
             </div>
           </div>
